@@ -1,0 +1,7 @@
+flask_expects_json-1.7.0.dist-info/METADATA,sha256=bNsqIlSrgfz6rCKe3DSv5cQJ8xDGYZb5ubpcS2gGvRg,8786
+flask_expects_json-1.7.0.dist-info/RECORD,,
+flask_expects_json-1.7.0.dist-info/WHEEL,sha256=mOdXR9C3wMVov7cSY8PY-XCzo3SmmWCHvGQr5csJoao,91
+flask_expects_json-1.7.0.dist-info/licenses/LICENSE.txt,sha256=BhVKmf3GZBBylKCl5-aPd2B40HVAjdMrvqpzQP3TnnM,1051
+flask_expects_json-1.7.0.dist-info/top_level.txt,sha256=1ROhsw2j-fwijPjkpo5CQWMVHTTPnw9b0lk1vSCeDzU,19
+flask_expects_json/__init__.py,sha256=O6UFPuD1Vn6NAHA2rDJOecYphOEyFr7LUHyhu9O8k_w,1880
+flask_expects_json/default_validator.py,sha256=vdEpSuIozctQBXIPY3qk0ud9kc-xIfZTImiqII4ZBoA,763

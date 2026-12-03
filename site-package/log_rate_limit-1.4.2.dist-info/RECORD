@@ -1,0 +1,8 @@
+log_rate_limit-1.4.2.dist-info/METADATA,sha256=dRo-NQLUDRYM-CIg_GaIXs-3Ne0r5GiVV8RuHr4vOA0,9231
+log_rate_limit-1.4.2.dist-info/RECORD,,
+log_rate_limit-1.4.2.dist-info/WHEEL,sha256=Vz2fHgx6HFtSwhs8KvkHLqH5Ea4w1_rner5uNVGCeIE,88
+log_rate_limit-1.4.2.dist-info/licenses/LICENSE,sha256=z8d0m5b2O9McPEK1xHG_dWgUBT6EfBDz6wA0F7xSPTA,11358
+log_rate_limit-1.4.2.dist-info/licenses/NOTICE,sha256=fu9qxIi9V0zk7-mNPEywB8mv2g3cCnRtJ3rS8gcpT70,126
+log_rate_limit/__init__.py,sha256=VOt9YQcPBFUynb80iD6TeZ2x7HJ58e-h1Upk7gmcVSI,318
+log_rate_limit/log_rate_limit.py,sha256=pE7xWayZ3jmfx9ga4HflQOSly0pGEjQf1x46M5d4nyY,18762
+log_rate_limit/streams.py,sha256=USc4loyUyi9dmbjU55lKF4ptHeWT-FdXZ43ZcJxDcqc,10631

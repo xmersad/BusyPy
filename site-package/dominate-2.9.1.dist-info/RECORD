@@ -1,0 +1,12 @@
+dominate-2.9.1.dist-info/METADATA,sha256=Ap4bGSIx-CzeiEgfVYndTdMEaXQaRVzP8G_E1Z1joj4,13647
+dominate-2.9.1.dist-info/RECORD,,
+dominate-2.9.1.dist-info/WHEEL,sha256=Uvlg2aNlEKdilsyFSJt1QX5me0eEbCjQzR3nZeFkvy4,109
+dominate-2.9.1.dist-info/top_level.txt,sha256=lkq2NuHoGLvvjfSl6OLHyLNBidBuRCf1CbUpKhH-lYY,9
+dominate/__init__.py,sha256=qZ6CLTkIM6XUGeCvrWxODTC0KwHqdGHhuPK_IOq9FN8,88
+dominate/_version.py,sha256=GbsReBQFPhB6a_q8Z29ZlN6su5QplX7xbYNCMunZnmI,22
+dominate/document.py,sha256=Y8rRKqoFdnJInVT6XmlB_wqbaXkhmNzRp0jtqY7kpgg,2243
+dominate/dom1core.py,sha256=GwXNJ3P-Ab7eo5nBwohe0lJLNXD9d6hizcqy6AjAMTA,1734
+dominate/dom_tag.py,sha256=Pzwvgequ201IjULjoYmXvGb0AIVVb_T_HYaepeJ1d9I,14131
+dominate/svg.py,sha256=r6GUaBZ-1lhlQVtKeX4s3svap8ePSpDbaFonIsIRGXs,9121
+dominate/tags.py,sha256=OcKwrFHxjKlsS1VUhAcajxM55lGGsFEkuAUxwXllqvk,28643
+dominate/util.py,sha256=0vMJrJKzTLqpDdstnbC3LTXNv8TxDXvWKSRV6kv_Ung,4311

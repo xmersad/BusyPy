@@ -1,0 +1,20 @@
+Metadata-Version: 2.4
+Name: mwscrape
+Version: 1.0
+Summary: Download
+Home-page: http://github.com/itkach/mwscrape
+Author: Igor Tkach
+Author-email: itkach@gmail.com
+License: MPL 2.0
+License-File: LICENSE.txt
+Requires-Dist: futures
+Requires-Dist: CouchDB>=0.10
+Requires-Dist: mwclient>=0.10.0
+Requires-Dist: pylru
+Dynamic: author
+Dynamic: author-email
+Dynamic: home-page
+Dynamic: license
+Dynamic: license-file
+Dynamic: requires-dist
+Dynamic: summary

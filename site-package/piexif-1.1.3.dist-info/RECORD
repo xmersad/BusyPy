@@ -1,0 +1,16 @@
+piexif-1.1.3.dist-info/METADATA,sha256=nRTxW0Y-73B7b8lvRrlbHjxZXQWfU7Vhi1lHXAsjXmI,3783
+piexif-1.1.3.dist-info/RECORD,,
+piexif-1.1.3.dist-info/WHEEL,sha256=mOdXR9C3wMVov7cSY8PY-XCzo3SmmWCHvGQr5csJoao,91
+piexif-1.1.3.dist-info/licenses/LICENSE.txt,sha256=1ReglAuOuSrOf8iPdYkthNJg2FswYtNtnmRFvFCR9pc,1080
+piexif-1.1.3.dist-info/top_level.txt,sha256=07ZddsepHtBXN8dAff0yuvFbGwMN5UdCRQ3E9wfbcjs,7
+piexif/__init__.py,sha256=q0aPdHNeR8HG1BjuxHEAvPe6gfJ7Rp4qXUZP3jY6F5w,209
+piexif/_common.py,sha256=PNDCYnbeJNA8Zae-YDtFdzqLFOQ35v9Mv2GaAr9w9Bc,2590
+piexif/_dump.py,sha256=zozYuWiRPYKObyZmoaa4eXZYfuK7yU0LHziW2pXDG2c,12749
+piexif/_exceptions.py,sha256=17AbJRsaB0m519TAOmT2pgOzp75quibOCk0WBoDO06s,50
+piexif/_exif.py,sha256=N9NjeoYNSlBV37RbVLHOwX_OGiJq14RUpJI3kcvLKIQ,29812
+piexif/_insert.py,sha256=6lfxrG2edNBXV7tGb1VdX1RPu1sMFJ0N7SkcK-KxkvE,1873
+piexif/_load.py,sha256=v05zrtEBQN1bTcGqZDc1dJRtqAbkN5MN5GfyxAUOFfc,12235
+piexif/_remove.py,sha256=DONkveX8RzEyJTRttlqV2lhDe-Tk6Y1-Jy_K7SXY-4c,1540
+piexif/_transplant.py,sha256=Z4KytfkdYqhIpVCBg4rIPClfZP35HKhwYym3uSphn7Q,1225
+piexif/_webp.py,sha256=gAq26vEdS2LaKgsR2219lSsDQzH4mqikemI0zuNkAao,7889
+piexif/helper.py,sha256=dAil29ji-kEPb3y7QPtUEOUOqBoah9B2rSmltepBksI,2460

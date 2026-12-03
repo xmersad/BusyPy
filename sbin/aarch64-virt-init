@@ -88,11 +88,11 @@ def main():
     os.makedirs("/usr", exist_ok=True)
     if mount_fs("tmpfs", "/usr", "tmpfs") < 0:
         print("mount tmpfs /usr failed", file=sys.stderr)
-    if mount_fs("/etc/python/arm64/usr", "/usr", None, MS_BIND) < 0:
+    if mount_fs("/etc/python/arm64", "/usr", None, MS_BIND) < 0:
         print("bind mount /etc/python/... to /usr failed", file=sys.stderr)
 
     os.makedirs("/lib", exist_ok=True)
-    if mount_fs(f"/etc/clib/aarch_64", "/lib", None, MS_BIND) < 0:
+    if mount_fs(f"/etc/libc/aarch_64", "/lib", None, MS_BIND) < 0:
         print("bind mount /etc/clib/aarch_64 to /lib failed", file=sys.stderr)
 
 

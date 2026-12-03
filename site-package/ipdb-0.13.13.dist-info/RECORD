@@ -1,0 +1,12 @@
+ipdb-0.13.13.dist-info/METADATA,sha256=SGwmav-PlVzGqCzRxsQ_pM_r4Q06h2jAUHX8_c3tw8s,14591
+ipdb-0.13.13.dist-info/RECORD,,
+ipdb-0.13.13.dist-info/WHEEL,sha256=mOdXR9C3wMVov7cSY8PY-XCzo3SmmWCHvGQr5csJoao,91
+ipdb-0.13.13.dist-info/entry_points.txt,sha256=6Xetf0-HOmv8ZqxVbGLtORC8nxWjSGu20XdaZGJf11c,45
+ipdb-0.13.13.dist-info/licenses/AUTHORS,sha256=6XrHr0V-cb9YV3wp9mDB6HYWJqXAt6yqtqB6AUdJLJo,236
+ipdb-0.13.13.dist-info/licenses/COPYING.txt,sha256=TutJ3gT0iU-OofaaBPUAeZBBt1Cz1VTAbeXKh3JY5zQ,1492
+ipdb-0.13.13.dist-info/top_level.txt,sha256=OywfuX9P9lvtyhERdr0WoH17GEyeYH9-sqs24Wtg394,5
+ipdb-0.13.13.dist-info/zip-safe,sha256=AbpHGcgLb-kRsJGnwFEktk7uzpZOCcBY74-YBdrKVGs,1
+ipdb/__init__.py,sha256=u616YVXNLGdIYjPogA8bR37yuB6XPUKHav4W6Glt8d4,507
+ipdb/__main__.py,sha256=HIRUrGI7pLP05ZS9VBOYoJWSJBGQypur2JLK2fg7CLM,10773
+ipdb/stdout.py,sha256=p9qCDDwSFj6A3hA8PIAJff0r6OFASjZZxeLJoKENWXU,805
+../../../bin/ipdb3,sha256=CcsPWv9vZ0FBQWwrY1xIg5deY35WorziM5OLHZqaJig,211

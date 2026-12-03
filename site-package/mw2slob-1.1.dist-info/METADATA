@@ -1,0 +1,22 @@
+Metadata-Version: 2.4
+Name: mw2slob
+Version: 1.1
+Summary: Create slob dictionary files from mwscrape CouchDB or Wikimedia Enterprise HTML Dumps
+Home-page: http://github.com/itkach/mw2slob
+Author: Igor Tkach
+Author-email: itkach@gmail.com
+License: GPL3
+License-File: LICENSE.txt
+Requires-Dist: Slob>=1.0
+Requires-Dist: lxml
+Requires-Dist: CouchDB
+Requires-Dist: cssselect
+Requires-Dist: cssutils
+Requires-Dist: bs4
+Dynamic: author
+Dynamic: author-email
+Dynamic: home-page
+Dynamic: license
+Dynamic: license-file
+Dynamic: requires-dist
+Dynamic: summary

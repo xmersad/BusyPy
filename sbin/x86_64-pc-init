@@ -39,11 +39,9 @@ signal.signal(signal.SIGCHLD, reap_zombies)
 mounts = [
     # (source, target) tmpfs then bind
     ('tmpfs', '/usr'),
-    ('/etc/python/x86_64/usr', '/usr'),
+    ('/etc/python/x86_64', '/usr'),
     ('tmpfs', '/lib'),
-    ('/etc/clib/x86_64', '/lib'),
-    ('tmpfs', '/site-package'),
-    ('/etc/python/x86_64/usr/lib/python3.12/site-packages', '/site-package'),
+    ('/etc/libc/x86_64', '/lib'),
 ]
 
 # 1) Ensure all target dirs exist
