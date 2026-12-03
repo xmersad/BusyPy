@@ -1,0 +1,11 @@
+../../../bin/mwresolvec,sha256=tuGgnZo75tH1slC1XyyUDMyoqrMJ8uMP6rf-RgFdol4,223
+../../../bin/mwscrape,sha256=HLImkpGnOw9aerCEtG2JGpicJrCkJ5PsrBPujs40NUk,213
+mwscrape-1.0.dist-info/METADATA,sha256=0whxYSeg8Rxug-MYBjd_QAsGn81gKqdxyqjewXqkZ7U,447
+mwscrape-1.0.dist-info/RECORD,,
+mwscrape-1.0.dist-info/WHEEL,sha256=mOdXR9C3wMVov7cSY8PY-XCzo3SmmWCHvGQr5csJoao,91
+mwscrape-1.0.dist-info/entry_points.txt,sha256=VJDOhqSBuesekczsupAsVRZQJ1ZYfEMBWwRxaTNMQhg,94
+mwscrape-1.0.dist-info/licenses/LICENSE.txt,sha256=-rPda9qyJvHAhjCx3ZF-Efy07F4eAg4sFvg6ChOGPoU,16726
+mwscrape-1.0.dist-info/top_level.txt,sha256=wfDKxGpU93LHjtBY8fyO1MMN4OoiDtxecAXpQ2_MBvo,9
+mwscrape/__init__.py,sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU,0
+mwscrape/resolveconflicts.py,sha256=Wv8_WWew8XttJQZCYXk_1qqtJgGlmp_9j0Hg2peMsM8,3686
+mwscrape/scrape.py,sha256=hjGYK-ubgeD8OItzCFyErprZ83J2lh22EKyGHA2rPhM,18358

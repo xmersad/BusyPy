@@ -1,0 +1,15 @@
+#!/usr/bin/python3
+import argparse
+import fcntl
+import struct
+import sys
+def main():
+    argparse.ArgumentParser(prog="ttysize", description="Print terminal width and height").parse_args()
+    try:
+        packed = fcntl.ioctl(sys.stdout.fileno(), 0x5413, b"\0" * 8)
+        rows, cols = struct.unpack("HHHH", packed)[:2]
+        print(cols, rows)
+    except OSError:
+        print("80 24")
+if __name__ == "__main__":
+    main()

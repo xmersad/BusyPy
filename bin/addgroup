@@ -1,0 +1,19 @@
+#!/usr/bin/python3
+import argparse, grp
+def next_gid():
+    used = {g.gr_gid for g in grp.getgrall()}
+    i = 1000
+    while i in used: i += 1
+    return i
+def main():
+    p = argparse.ArgumentParser(prog="addgroup", description="Add a group to the system")
+    p.add_argument("group")
+    p.add_argument("-g", "--gid", type=int)
+    p.add_argument("-S", "--system", action="store_true")
+    a = p.parse_args()
+    gid = a.gid or (50 if a.system else next_gid())
+    with open("/etc/group","a") as fh:
+        fh.write(f"{a.group}:x:{gid}:\n")
+    print(f"added group {a.group}")
+if __name__ == "__main__":
+    main()

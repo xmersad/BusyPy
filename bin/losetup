@@ -1,0 +1,43 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob
+def die(msg, code=1):
+    print(f"losetup: {msg}", file=sys.stderr)
+    sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='losetup', description='Set up and control loop devices')
+    p.add_argument("loopdev", nargs="?")
+    p.add_argument("file", nargs="?")
+    p.add_argument("-a", "--all", action="store_true")
+    p.add_argument("-d", "--detach")
+    p.add_argument("-f", "--find", action="store_true")
+    p.add_argument("-j", "--associated")
+    p.add_argument("-o", "--offset", type=int, default=0)
+    p.add_argument("--sizelimit", type=int)
+    a = p.parse_args()
+    LOOP_SET_FD=0x4C00; LOOP_CLR_FD=0x4C01; LOOP_SET_STATUS64=0x4C04
+    if a.detach:
+        fd=os.open(a.detach, os.O_RDWR); fcntl.ioctl(fd, LOOP_CLR_FD); os.close(fd); return
+    if a.all or a.find or not a.loopdev:
+        for n in sorted(glob.glob("/sys/block/loop*")):
+            name=os.path.basename(n)
+            backing=os.path.join(n,"loop","backing_file")
+            if os.path.exists(backing):
+                print(f"/dev/{name}: {open(backing).read().strip()}")
+            elif a.find:
+                print(f"/dev/{name}"); return
+        if a.find: die("no free loop device")
+        return
+    if not a.file: die("need file")
+    lfd=os.open(a.loopdev, os.O_RDWR); ffd=os.open(a.file, os.O_RDWR)
+    fcntl.ioctl(lfd, LOOP_SET_FD, ffd)
+    os.close(ffd); os.close(lfd)
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except OSError as e:
+        print(f"losetup: {e}", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        sys.exit(130)

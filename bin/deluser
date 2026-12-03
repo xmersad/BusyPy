@@ -1,0 +1,25 @@
+#!/usr/bin/python3
+import argparse, os
+def filter_file(path, pred):
+    if not os.path.exists(path): return
+    lines = open(path).read().splitlines(True)
+    open(path,"w").writelines(l for l in lines if pred(l))
+def main():
+    p = argparse.ArgumentParser(prog="deluser", description="Remove a user from the system")
+    p.add_argument("username")
+    p.add_argument("--remove-home", action="store_true")
+    a = p.parse_args()
+    home = None
+    try:
+        import pwd
+        home = pwd.getpwnam(a.username).pw_dir
+    except KeyError:
+        pass
+    filter_file("/etc/passwd", lambda l: not l.startswith(a.username+":"))
+    filter_file("/etc/shadow", lambda l: not l.startswith(a.username+":"))
+    if a.remove_home and home:
+        import shutil
+        shutil.rmtree(home, ignore_errors=True)
+    print(f"removed user {a.username}")
+if __name__ == "__main__":
+    main()

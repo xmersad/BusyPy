@@ -1,0 +1,20 @@
+#!/usr/bin/python3
+import argparse, sys, re
+def main():
+    p = argparse.ArgumentParser(prog="strings", description="Print printable strings in files")
+    p.add_argument("files", nargs="*")
+    p.add_argument("-n", "--bytes", type=int, default=4)
+    p.add_argument("-t", "--radix", choices=["o", "d", "x"])
+    a = p.parse_args()
+    files = a.files or ["-"]
+    pat = re.compile(rb"[\x20-\x7e]{%d,}" % a.n)
+    for f in files:
+        data = sys.stdin.buffer.read() if f == "-" else open(f, "rb").read()
+        for m in pat.finditer(data):
+            prefix = ""
+            if a.radix == "d": prefix = f"{m.start():7d} "
+            elif a.radix == "x": prefix = f"{m.start():7x} "
+            elif a.radix == "o": prefix = f"{m.start():7o} "
+            print(prefix + m.group().decode("ascii"))
+if __name__ == "__main__":
+    main()

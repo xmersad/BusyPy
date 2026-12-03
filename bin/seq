@@ -1,0 +1,36 @@
+#!/usr/bin/python3
+import argparse
+def main():
+    p = argparse.ArgumentParser(prog="seq", description="Print a sequence of numbers")
+    p.add_argument("-s", "--separator", default="\n", help="Separator")
+    p.add_argument("-w", "--equal-width", action="store_true", help="Equal width with leading zeros")
+    p.add_argument("first", type=float)
+    p.add_argument("second", nargs="?", type=float)
+    p.add_argument("last", nargs="?", type=float)
+    args = p.parse_args()
+    if args.last is None and args.second is None:
+        start, step, end = 1, 1, args.first
+    elif args.last is None:
+        start, step, end = args.first, 1, args.second
+    else:
+        start, step, end = args.first, args.second, args.last
+    vals = []
+    x = start
+    if step == 0:
+        raise SystemExit("seq: zero increment")
+    if step > 0:
+        while x <= end + 1e-12:
+            vals.append(x)
+            x += step
+    else:
+        while x >= end - 1e-12:
+            vals.append(x)
+            x += step
+    if args.equal_width:
+        width = max(len(str(int(v))) for v in vals) if vals else 1
+        out = [str(int(v)).zfill(width) if v == int(v) else str(v) for v in vals]
+    else:
+        out = [str(int(v)) if v == int(v) else str(v) for v in vals]
+    print(args.separator.join(out))
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,21 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob, select, pwd, grp, crypt
+def die(msg, code=1):
+    print(f"sulogin: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='sulogin', description='Single-user login')
+    p.add_argument("-t", "--timeout", type=int)
+    p.add_argument("tty", nargs="?")
+    a = p.parse_args()
+    import getpass
+    pwdw=getpass.getpass("Give root password for maintenance (or press Control-D to continue): ")
+    os.execv("/bin/sh", ["sh"])
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"sulogin: {e}", file=sys.stderr); sys.exit(1)

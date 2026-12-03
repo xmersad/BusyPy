@@ -1,0 +1,9 @@
+#!/usr/bin/python3
+import argparse
+import os
+import pwd
+def main():
+    argparse.ArgumentParser(prog="logname", description="Print current login name").parse_args()
+    print(os.environ.get("LOGNAME") or pwd.getpwuid(os.getuid()).pw_name)
+if __name__ == "__main__":
+    main()

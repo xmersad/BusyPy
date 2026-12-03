@@ -1,0 +1,50 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob, select, pwd, grp, crypt
+def die(msg, code=1):
+    print(f"egrep: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='egrep', description='Grep with extended regex')
+    p.add_argument("pattern")
+    p.add_argument("files", nargs="*")
+    p.add_argument("-i", action="store_true")
+    p.add_argument("-v", action="store_true")
+    p.add_argument("-n", action="store_true")
+    p.add_argument("-c", action="store_true")
+    p.add_argument("-h", action="store_true")
+    p.add_argument("-r", action="store_true")
+    a = p.parse_args()
+    flags=re.IGNORECASE if a.i else 0
+    files=a.files or ["-"]
+    count=0
+    def grep_file(path, fh):
+        nonlocal count
+        n=0
+        for i,line in enumerate(fh,1):
+            ok=re.search(a.pattern, line, flags) is not None
+            if a.v: ok=not ok
+            if ok:
+                n+=1
+                if not a.c:
+                    prefix="" if a.h or (len(files)==1 and not a.r) else path+":"
+                    if a.n: prefix += f"{i}:"
+                    print(prefix+line, end="" if line.endswith("\n") else "\n")
+        if a.c: print((path+":" if len(files)>1 else "")+str(n))
+        return n
+    for f in files:
+        if f=="-": grep_file("-", sys.stdin)
+        elif os.path.isdir(f) and a.r:
+            for root, dirs, fns in os.walk(f):
+                for fn in fns:
+                    fp=os.path.join(root,fn)
+                    try: grep_file(fp, open(fp, errors="replace"))
+                    except OSError: pass
+        else: grep_file(f, open(f, errors="replace"))
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"egrep: {e}", file=sys.stderr); sys.exit(1)

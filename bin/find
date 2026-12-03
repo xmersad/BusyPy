@@ -1,0 +1,76 @@
+#!/usr/bin/python3
+import argparse, os, fnmatch, sys, time
+def main():
+    p = argparse.ArgumentParser(prog="find", description="Search for files in a directory hierarchy")
+    p.add_argument("paths", nargs="*", default=["."])
+    p.add_argument("-name")
+    p.add_argument("-iname")
+    p.add_argument("-type", help="f,d,l,b,c,p,s")
+    p.add_argument("-maxdepth", type=int)
+    p.add_argument("-mtime", type=int)
+    p.add_argument("-size")
+    p.add_argument("-print", action="store_true")
+    p.add_argument("-print0", action="store_true")
+    args, rest = p.parse_known_args()
+    type_map = {"f": "isreg", "d": "isdir", "l": "islnk", "b": "isblk", "c": "ischr", "p": "isfifo", "s": "issock"}
+    paths = [x for x in args.paths if not x.startswith("-")] or ["."]
+    end = "\0" if args.print0 else "\n"
+    now = time.time()
+    for root in paths:
+        for dirpath, dirnames, filenames in os.walk(root):
+            rel = os.path.relpath(dirpath, root)
+            depth = 0 if rel == "." else rel.count(os.sep) + 1
+            if args.maxdepth is not None and depth > args.maxdepth:
+                dirnames[:] = []
+                continue
+            entries = [dirpath] + [os.path.join(dirpath, n) for n in dirnames + filenames]
+            if depth == 0:
+                entries = [dirpath] + entries[1:]
+            for path in entries:
+                name = os.path.basename(path.rstrip(os.sep)) or path
+                if args.name and not fnmatch.fnmatch(name, args.name):
+                    continue
+                if args.iname and not fnmatch.fnmatch(name.lower(), args.iname.lower()):
+                    continue
+                try:
+                    st = os.lstat(path)
+                except OSError:
+                    continue
+                if args.type:
+                    import stat as stmod
+                    checks = {
+                        "f": stmod.S_ISREG, "d": stmod.S_ISDIR, "l": stmod.S_ISLNK,
+                        "b": stmod.S_ISBLK, "c": stmod.S_ISCHR, "p": stmod.S_ISFIFO, "s": stmod.S_ISSOCK,
+                    }
+                    if args.type not in checks or not checks[args.type](st.st_mode):
+                        continue
+                if args.mtime is not None:
+                    days = (now - st.st_mtime) / 86400
+                    n = args.mtime
+                    if n >= 0 and not (n <= days < n+1) and days < n:
+                        # busybox: -mtime n means modified n*24 hours ago (floor)
+                        if int(days) != n:
+                            continue
+                    elif n < 0 and days > -n:
+                        continue
+                if args.size:
+                    spec = args.size
+                    unit = spec[-1] if spec[-1] in "ckMG" else "b"
+                    num = int(spec[:-1] if spec[-1] in "ckMG" else spec)
+                    mul = {"b":1,"c":1,"k":1024,"M":1024**2,"G":1024**3}[unit]
+                    if st.st_size < num * mul if not spec.startswith("+") else False:
+                        pass
+                    cmp_spec = spec
+                    sign = cmp_spec[0] if cmp_spec[:1] in "+-" else ""
+                    num_s = cmp_spec[1:] if sign else cmp_spec
+                    unit = num_s[-1] if num_s[-1] in "ckMG" else ""
+                    num = int(num_s[:-1] if unit else num_s)
+                    mul = {"":512,"c":1,"k":1024,"M":1024**2,"G":1024**3}.get(unit, 512)
+                    size = st.st_size
+                    val = num * mul
+                    if sign == "+" and not size > val: continue
+                    if sign == "-" and not size < val: continue
+                    if sign == "" and not (val <= size < val + mul): continue
+                print(path, end=end)
+if __name__ == "__main__":
+    main()

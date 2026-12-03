@@ -1,0 +1,32 @@
+#!/usr/bin/python3
+import argparse, os
+def parse_size(s):
+    mul = 1
+    if s[-1:] in "KkMmGg":
+        mul = {"K":1024,"k":1024,"M":1024**2,"m":1024**2,"G":1024**3,"g":1024**3}[s[-1]]
+        s = s[:-1]
+    return int(float(s)*mul)
+def main():
+    p = argparse.ArgumentParser(prog="truncate", description="Shrink or extend the size of a file")
+    p.add_argument("files", nargs="+")
+    p.add_argument("-s", "--size", required=True)
+    p.add_argument("-c", "--no-create", action="store_true")
+    a = p.parse_args()
+    rel = a.size[0] in "+-<>/" 
+    for f in a.files:
+        if not os.path.exists(f):
+            if a.no_create: continue
+            open(f, "ab").close()
+        cur = os.path.getsize(f)
+        spec = a.size
+        if spec.startswith("+"): new = cur + parse_size(spec[1:])
+        elif spec.startswith("-"): new = max(0, cur - parse_size(spec[1:]))
+        elif spec.startswith(">"): new = max(cur, parse_size(spec[1:]))
+        elif spec.startswith("<"): new = min(cur, parse_size(spec[1:]))
+        elif spec.startswith("/"):
+            n = parse_size(spec[1:]); new = ((cur + n - 1)//n)*n if n else cur
+        else:
+            new = parse_size(spec)
+        os.truncate(f, new)
+if __name__ == "__main__":
+    main()

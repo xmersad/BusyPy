@@ -1,0 +1,67 @@
+#!/usr/bin/python3
+import argparse, re, sys
+def apply_script(script, lines):
+    out = []
+    silent = False
+    cmds = [c.strip() for c in script.split(";") if c.strip()]
+    for i, line in enumerate(lines, 1):
+        text = line.rstrip("\n")
+        hold = False
+        for cmd in cmds:
+            if cmd == "-n" or cmd == "n":
+                continue
+            m = re.match(r"s(.)(.*)\1(.*)\1([gip]*)$", cmd)
+            if m:
+                pat, repl, flags = m.group(2), m.group(3), m.group(4)
+                count = 0 if "g" in flags else 1
+                text, n = re.subn(pat, repl, text, count=count)
+                if "p" in flags and n:
+                    out.append(text)
+                continue
+            if cmd in ("d", "D"):
+                hold = True
+                break
+            if cmd == "p":
+                out.append(text)
+                continue
+            if cmd == "q":
+                if not hold:
+                    out.append(text)
+                return out
+            if cmd.startswith("a\\") or cmd.startswith("a "):
+                out.append(text)
+                out.append(cmd[2:])
+                hold = True
+        if not hold:
+            out.append(text)
+    return out
+def main():
+    p = argparse.ArgumentParser(prog="sed", description="Stream editor")
+    p.add_argument("files", nargs="*")
+    p.add_argument("-e", "--expression", action="append", default=[], help="Script")
+    p.add_argument("-f", "--file", help="Script file")
+    p.add_argument("-i", "--in-place", nargs="?", const="", help="Edit files in place")
+    p.add_argument("-n", "--quiet", action="store_true")
+    p.add_argument("-r", "-E", "--regexp-extended", action="store_true")
+    args, rest = p.parse_known_args()
+    files = list(args.files)
+    script_parts = list(args.expression)
+    if args.file:
+        script_parts.append(open(args.file).read())
+    if not script_parts and files:
+        script_parts.append(files.pop(0))
+    script = ";".join(script_parts)
+    files = files or ["-"]
+    for path in files:
+        data = sys.stdin.read() if path == "-" else open(path).read()
+        lines = data.splitlines()
+        result = apply_script(script, lines)
+        text = "\n".join(result) + ("\n" if result else "")
+        if args.in_place is not None and path != "-":
+            if args.in_place:
+                open(path + args.in_place, "w").write(data)
+            open(path, "w").write(text)
+        else:
+            sys.stdout.write(text)
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,28 @@
+#!/usr/bin/python3
+import argparse, sys
+def main():
+    p = argparse.ArgumentParser(prog="cmp", description="Compare two files byte by byte")
+    p.add_argument("file1"); p.add_argument("file2")
+    p.add_argument("-l", "--verbose", action="store_true")
+    p.add_argument("-s", "--quiet", action="store_true")
+    a = p.parse_args()
+    d1 = sys.stdin.buffer.read() if a.file1 == "-" else open(a.file1, "rb").read()
+    d2 = open(a.file2, "rb").read()
+    n = max(len(d1), len(d2))
+    differ = False
+    for i in range(n):
+        b1 = d1[i] if i < len(d1) else None
+        b2 = d2[i] if i < len(d2) else None
+        if b1 != b2:
+            differ = True
+            if a.quiet:
+                raise SystemExit(1)
+            if a.verbose and b1 is not None and b2 is not None:
+                print(f"{i+1:6d} {b1:3o} {b2:3o}")
+            elif not a.verbose:
+                line = d1[:i].count(b"\n") + 1
+                print(f"{a.file1} {a.file2} differ: byte {i+1}, line {line}")
+                raise SystemExit(1)
+    raise SystemExit(1 if differ else 0)
+if __name__ == "__main__":
+    main()

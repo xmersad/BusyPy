@@ -1,0 +1,13 @@
+#!/usr/bin/python3
+import argparse
+import os
+def main():
+    argparse.ArgumentParser(prog="hostid", description="Print numeric host identifier").parse_args()
+    try:
+        with open("/etc/hostid", "rb") as fh:
+            data = fh.read(4)
+            print(data.hex() if data else format(os.getuid(), "08x"))
+    except OSError:
+        print(format(os.uname().nodename.__hash__() & 0xffffffff, "08x"))
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,37 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob
+def die(msg, code=1):
+    print(f"swapon: {msg}", file=sys.stderr)
+    sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='swapon', description='Enable devices and files for paging and swapping')
+    p.add_argument("devices", nargs="*")
+    p.add_argument("-a", "--all", action="store_true")
+    p.add_argument("-s", "--summary", action="store_true")
+    p.add_argument("-p", "--priority", type=int)
+    a = p.parse_args()
+    if a.summary or not a.devices and not a.all:
+        try: print(open("/proc/swaps").read(), end="")
+        except OSError as e: die(e)
+        return
+    devs=a.devices
+    if a.all:
+        for line in open("/etc/fstab"):
+            if line.strip().startswith("#") or not line.strip(): continue
+            parts=line.split()
+            if len(parts)>=3 and parts[2]=="swap": devs.append(parts[0])
+    libc=ctypes.CDLL(None, use_errno=True)
+    for d in devs:
+        flags=a.priority if a.priority is not None else 0
+        r=libc.swapon(d.encode(), flags)
+        if r!=0: die(os.strerror(ctypes.get_errno()))
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except OSError as e:
+        print(f"swapon: {e}", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        sys.exit(130)

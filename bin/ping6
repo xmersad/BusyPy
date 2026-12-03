@@ -1,0 +1,41 @@
+#!/usr/bin/python3
+import argparse, os, socket, struct, time, sys
+def checksum(data):
+    if len(data) % 2: data += b"\0"
+    s = sum(struct.unpack("!%dH" % (len(data)//2), data))
+    s = (s >> 16) + (s & 0xffff); s += s >> 16
+    return (~s) & 0xffff
+def main():
+    p = argparse.ArgumentParser(prog="ping6", description="Send ICMPv6 ECHO_REQUEST")
+    p.add_argument("host")
+    p.add_argument("-c", "--count", type=int, default=4)
+    p.add_argument("-s", "--size", type=int, default=56)
+    p.add_argument("-W", "--timeout", type=float, default=1)
+    a = p.parse_args()
+    info = socket.getaddrinfo(a.host, None, socket.AF_INET6)[0]
+    dest = info[4][0]
+    try:
+        sock = socket.socket(socket.AF_INET6, socket.SOCK_RAW, socket.IPPROTO_ICMPV6)
+    except PermissionError:
+        sock = socket.socket(socket.AF_INET6, socket.SOCK_DGRAM, socket.IPPROTO_ICMPV6)
+    ident = os.getpid() & 0xffff
+    print(f"PING {a.host} ({dest}) {a.size} data bytes")
+    recv = 0
+    for seq in range(1, a.count+1):
+        header = struct.pack("!BBHHH", 128, 0, 0, ident, seq)
+        payload = b"Q"*a.size
+        pkt = header+payload
+        ck = checksum(pkt)
+        pkt = struct.pack("!BBHHH", 128, 0, ck, ident, seq)+payload
+        t0 = time.time()
+        sock.sendto(pkt, (dest, 0, 0, 0))
+        sock.settimeout(a.timeout)
+        try:
+            data, addr = sock.recvfrom(1024)
+            recv += 1
+            print(f"{len(data)} bytes from {addr[0]}: seq={seq} time={(time.time()-t0)*1000:.2f} ms")
+        except socket.timeout:
+            print("Request timeout")
+    raise SystemExit(0 if recv else 1)
+if __name__ == "__main__":
+    main()

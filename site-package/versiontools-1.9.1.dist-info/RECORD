@@ -1,0 +1,13 @@
+versiontools-1.9.1.dist-info/METADATA,sha256=mA5RxbQz6EleyFemHwzqte20Ls0FJhRbdfuC5hyUIaA,975
+versiontools-1.9.1.dist-info/RECORD,,
+versiontools-1.9.1.dist-info/WHEEL,sha256=mOdXR9C3wMVov7cSY8PY-XCzo3SmmWCHvGQr5csJoao,91
+versiontools-1.9.1.dist-info/entry_points.txt,sha256=UMe4QZ9OlNNwSLxtRbmLdx41KD7YtA4CEHJ9YJJz7mc,242
+versiontools-1.9.1.dist-info/top_level.txt,sha256=RkPwcP06tlwGdSUxXuDh9Iznyx2-VZRuCnggPKWkpIg,13
+versiontools-1.9.1.dist-info/zip-safe,sha256=AbpHGcgLb-kRsJGnwFEktk7uzpZOCcBY74-YBdrKVGs,1
+versiontools/__init__.py,sha256=DUUfN6-MpTEy4mK8blnn84G90jMZB4R5jKn4JDbtvKE,14764
+versiontools/bzr_support.py,sha256=NpiX2XSeHxtkR_qei88po-wQYpsX1wUHjujX4Dzh8_4,3181
+versiontools/git_support.py,sha256=c1a4BUVf9B817B_zfgGsjDNYM6mefZWPkTLwx_eJRMQ,3312
+versiontools/hg_support.py,sha256=HbaUVxBmXkm9edaUvO0teh_hkPJxfawTRw2HuS1RiEQ,2574
+versiontools/setuptools_hooks.py,sha256=wdt3cLDeDOPK90SlOcxi-2Yhzah5324wRX5-nFAjcyI,2610
+versiontools/tests.py,sha256=7RFSD8WCzKM8KS6GU7lxkrHfzhcJkV-Z22AyfKFiJxc,5439
+versiontools/versiontools_support.py,sha256=Vm9tpqIfVixIUq5YKPrY9XWUe4KmLPyALrPkkZo3OaQ,6279

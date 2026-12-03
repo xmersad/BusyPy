@@ -1,0 +1,7 @@
+#!/usr/bin/python3
+import argparse
+def main():
+    argparse.ArgumentParser(prog="false", description="Do nothing, unsuccessfully").parse_args()
+    raise SystemExit(1)
+if __name__ == "__main__":
+    main()

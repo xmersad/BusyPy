@@ -1,0 +1,10 @@
+wsaccel-0.6.7.dist-info/METADATA,sha256=uBnoofxP9J7NKaWoxifyEaS4igU3UbzM_XsQu2I-EvE,1766
+wsaccel-0.6.7.dist-info/RECORD,,
+wsaccel-0.6.7.dist-info/WHEEL,sha256=JwZHI6ddRV47sU0bXmVmLDcmiXcJLJ7uQY_ILb6JFek,105
+wsaccel-0.6.7.dist-info/licenses/LICENSE,sha256=tpgpdMuDi5hbVLZj0XgNKAc1CGJJwuKAFfJd1FXfJdo,583
+wsaccel-0.6.7.dist-info/top_level.txt,sha256=7BkPoar4LKAb4h_MpAS6OCzTwGLwrfHPzoeE7tffpsw,8
+wsaccel/__init__.py,sha256=Qk23GsOu1T0K_AZSWE64BQJZT_AYU6Z9yUb34BKSIPM,855
+wsaccel/utf8validator.c,sha256=HwriEvm7SyC6nnpiiuQplBNdRHfTztT4wGwM0FjEBwE,1104928
+wsaccel/utf8validator.cpython-314-aarch64-linux-gnu.so,sha256=V9Tb0lIs-sEigEwMxHWVJAmp3y0FRgl25zvBkTbYJ4Y,220760
+wsaccel/xormask.c,sha256=k7ioabUFX0xJAHXXYPvJTWKrF53iEFYMg71teX_cBxs,1175288
+wsaccel/xormask.cpython-314-aarch64-linux-gnu.so,sha256=10EnMfJgCZsispEw7qWuxKEMurboEgf90qjZbIgUoVE,235160

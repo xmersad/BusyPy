@@ -1,0 +1,25 @@
+#!/usr/bin/python3
+import argparse, difflib, os, sys
+def read(path):
+    if os.path.isdir(path):
+        raise SystemExit(f"diff: {path}: Is a directory")
+    with open(path, "r", encoding="utf-8", errors="replace") as fh:
+        return fh.readlines()
+def main():
+    p = argparse.ArgumentParser(prog="diff", description="Compare files line by line")
+    p.add_argument("file1"); p.add_argument("file2")
+    p.add_argument("-u", "--unified", type=int, nargs="?", const=3, default=None)
+    p.add_argument("-q", "--brief", action="store_true")
+    a = p.parse_args()
+    f1, f2 = read(a.file1), read(a.file2)
+    if a.brief:
+        if f1 != f2:
+            print(f"Files {a.file1} and {a.file2} differ")
+            raise SystemExit(1)
+        return
+    n = 3 if a.unified is None else a.unified
+    diff = list(difflib.unified_diff(f1, f2, fromfile=a.file1, tofile=a.file2, n=n))
+    sys.stdout.writelines(diff)
+    raise SystemExit(1 if diff else 0)
+if __name__ == "__main__":
+    main()

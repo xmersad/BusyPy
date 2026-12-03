@@ -1,0 +1,38 @@
+#!/usr/bin/python3
+import argparse, os, re, pwd
+def main():
+    p = argparse.ArgumentParser(prog="pgrep", description="Look up processes by name or attributes")
+    p.add_argument("pattern")
+    p.add_argument("-l", "--list-name", action="store_true")
+    p.add_argument("-a", "--list-full", action="store_true")
+    p.add_argument("-x", "--exact", action="store_true")
+    p.add_argument("-u", "--euid")
+    p.add_argument("-n", "--newest", action="store_true")
+    p.add_argument("-o", "--oldest", action="store_true")
+    a = p.parse_args()
+    rx = re.compile(r"^" + a.pattern + r"$" if a.exact else a.pattern)
+    euid = None
+    if a.euid:
+        euid = int(a.euid) if a.euid.isdigit() else pwd.getpwnam(a.euid).pw_uid
+    hits = []
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit(): continue
+        try:
+            comm = open(f"/proc/{pid}/comm").read().strip()
+            cmd = open(f"/proc/{pid}/cmdline","rb").read().replace(b"\0", b" ").decode(errors="replace").strip()
+            st = os.stat(f"/proc/{pid}")
+        except OSError:
+            continue
+        if euid is not None and st.st_uid != euid: continue
+        if rx.search(comm) or (cmd and rx.search(cmd)):
+            hits.append((int(pid), st.st_ctime, comm, cmd or comm))
+    hits.sort(key=lambda x: x[1])
+    if a.newest and hits: hits = hits[-1:]
+    if a.oldest and hits: hits = hits[:1]
+    for pid, _, comm, cmd in hits:
+        if a.list_full: print(pid, cmd)
+        elif a.list_name: print(pid, comm)
+        else: print(pid)
+    raise SystemExit(0 if hits else 1)
+if __name__ == "__main__":
+    main()

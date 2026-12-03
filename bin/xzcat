@@ -1,0 +1,107 @@
+#!/usr/bin/python3
+import argparse
+import os
+import sys
+
+KIND = "xz"
+
+def open_codec(path, mode, level=9):
+    if KIND in ("gzip", "gunzip", "zcat"):
+        import gzip
+        return gzip.open(path, mode, compresslevel=level)
+    if KIND in ("bzip2", "bunzip2", "bzcat"):
+        import bz2
+        return bz2.open(path, mode, compresslevel=level)
+    if KIND in ("xz", "unxz", "xzcat", "lzma", "unlzma", "lzcat"):
+        import lzma
+        fmt = lzma.FORMAT_XZ if KIND in ("xz", "unxz", "xzcat") else lzma.FORMAT_ALONE
+        if "w" in mode:
+            return lzma.open(path, mode, format=fmt, preset=level)
+        return lzma.open(path, mode, format=fmt)
+    raise SystemExit(f"unsupported codec {KIND}")
+
+def transform(src, dst, decompress, level):
+    if decompress:
+        with open_codec(src, "rb") as inp, open(dst, "wb") if dst != "-" else sys.stdout.buffer as out:
+            out.write(inp.read())
+    else:
+        out_mode = "wb"
+        if dst == "-":
+            import io
+            tmp = io.BytesIO()
+            with open_codec(tmp, "wb", level) as enc:
+                with open(src, "rb") if src != "-" else sys.stdin.buffer as inp:
+                    enc.write(inp.read() if src != "-" else sys.stdin.buffer.read())
+            # lzma/gzip wrappers need a real path; handle stream below
+        with open(src, "rb") if src != "-" else sys.stdin.buffer as inp:
+            data = inp.read()
+        import io
+        buf = io.BytesIO()
+        with open_codec(buf, "wb", level) as enc:
+            enc.write(data)
+        payload = buf.getvalue()
+        if dst == "-":
+            sys.stdout.buffer.write(payload)
+        else:
+            with open(dst, "wb") as out:
+                out.write(payload)
+
+def suffix_for():
+    return {"gzip": ".gz", "gunzip": ".gz", "zcat": ".gz",
+            "bzip2": ".bz2", "bunzip2": ".bz2", "bzcat": ".bz2",
+            "xz": ".xz", "unxz": ".xz", "xzcat": ".xz",
+            "lzma": ".lzma", "unlzma": ".lzma", "lzcat": ".lzma"}.get(KIND, "")
+
+def main():
+    p = argparse.ArgumentParser(prog="xzcat", description="xzcat compression utility")
+    p.add_argument("files", nargs="*", help="Files to process")
+    p.add_argument("-d", "--decompress", action="store_true", default=True,
+                   help="Decompress")
+    p.add_argument("-c", "--stdout", action="store_true", default=True,
+                   help="Write to stdout")
+    p.add_argument("-k", "--keep", action="store_true", help="Keep input files")
+    p.add_argument("-f", "--force", action="store_true", help="Overwrite output")
+    p.add_argument("-1", dest="fast", action="store_true", help="Fast compression")
+    p.add_argument("-9", dest="best", action="store_true", help="Best compression")
+    args = p.parse_args()
+    level = 1 if args.fast else 9 if args.best else 6
+    files = args.files or ["-"]
+    suf = suffix_for()
+    for path in files:
+        decompress = args.decompress or KIND in ("gunzip", "bunzip2", "unxz", "unlzma", "zcat", "bzcat", "xzcat", "lzcat")
+        to_stdout = args.stdout or path == "-" or KIND.endswith("cat")
+        if to_stdout:
+            if decompress:
+                if path == "-":
+                    import tempfile
+                    data = sys.stdin.buffer.read()
+                    tmp = tempfile.NamedTemporaryFile(delete=False)
+                    tmp.write(data)
+                    tmp.close()
+                    transform(tmp.name, "-", True, level)
+                    os.unlink(tmp.name)
+                else:
+                    transform(path, "-", True, level)
+            else:
+                transform(path, "-", False, level)
+            continue
+        if decompress:
+            if not path.endswith(suf):
+                print(f"xzcat: {path}: unknown suffix", file=sys.stderr)
+                sys.exit(1)
+            out = path[:-len(suf)]
+            if os.path.exists(out) and not args.force:
+                print(f"xzcat: {out} already exists", file=sys.stderr)
+                sys.exit(1)
+            transform(path, out, True, level)
+        else:
+            out = path + suf
+            if os.path.exists(out) and not args.force:
+                print(f"xzcat: {out} already exists", file=sys.stderr)
+                sys.exit(1)
+            transform(path, out, False, level)
+        if not args.keep and path != "-":
+            os.remove(path)
+
+if __name__ == "__main__":
+    main()

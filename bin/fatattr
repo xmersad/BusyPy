@@ -1,0 +1,23 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob
+def die(msg, code=1):
+    print(f"fatattr: {msg}", file=sys.stderr)
+    sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='fatattr', description='Display or change file attributes on a FAT filesystem')
+    p.add_argument("files", nargs="+")
+    p.add_argument("+r", dest="plus", action="append_const", const="r")
+    a = p.parse_args()
+    for f in a.files:
+        st=os.stat(f)
+        print(("R" if not (st.st_mode & 0o200) else " ")+" "+f)
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except OSError as e:
+        print(f"fatattr: {e}", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        sys.exit(130)

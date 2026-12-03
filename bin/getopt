@@ -1,0 +1,45 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, pwd, grp, stat, json, math
+def main():
+    p = argparse.ArgumentParser(prog='getopt', description='Parse command options')
+    p.add_argument("optstring")
+    p.add_argument("args", nargs=argparse.REMAINDER)
+    p.add_argument("-o", "--options")
+    p.add_argument("-l", "--longoptions")
+    p.add_argument("-n", "--name", default="getopt")
+    p.add_argument("-q", action="store_true")
+
+    a = p.parse_args()
+    optstring = a.options or a.optstring
+    args = a.args
+    if args and args[0] == "--": args = args[1:]
+    out=[]; rest=[]
+    i=0
+    while i < len(args):
+        tok=args[i]
+        if tok=="--": rest += args[i+1:]; break
+        if tok.startswith("--") and a.longoptions:
+            name=tok[2:]; val=None
+            if "=" in name: name,val=name.split("=",1)
+            out += ["--"+name] + ([val] if val is not None else [])
+            i+=1; continue
+        if tok.startswith("-") and tok!="-":
+            for j,ch in enumerate(tok[1:]):
+                if ch+":" in optstring or optstring.find(ch+":")>=0:
+                    if j+2<=len(tok)-1:
+                        out += ["-"+ch, tok[j+2:]]; break
+                    else:
+                        i+=1; out += ["-"+ch, args[i] if i<len(args) else ""]
+                else:
+                    out.append("-"+ch)
+            i+=1; continue
+        rest.append(tok); i+=1
+    print(" ".join(out+["--"]+rest))
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)

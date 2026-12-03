@@ -1,0 +1,23 @@
+#!/usr/bin/python3
+import argparse
+import os
+def main():
+    p = argparse.ArgumentParser(prog="basename", description="Strip directory and suffix from filenames")
+    p.add_argument("name", help="Path name")
+    p.add_argument("suffix", nargs="?", help="Suffix to remove")
+    p.add_argument("-a", "--multiple", action="store_true", help="Treat all arguments as names")
+    p.add_argument("-s", "--suffix", dest="opt_suffix", help="Suffix to remove")
+    p.add_argument("names", nargs="*", help="Additional names with -a")
+    args = p.parse_args()
+    names = [args.name] + (args.names if args.multiple else [])
+    suf = args.opt_suffix or (None if args.multiple else args.suffix)
+    if not args.multiple and args.suffix:
+        names = [args.name]
+        suf = args.suffix
+    for n in names:
+        base = os.path.basename(n.rstrip("/") or "/")
+        if suf and base.endswith(suf) and base != suf:
+            base = base[: -len(suf)]
+        print(base)
+if __name__ == "__main__":
+    main()

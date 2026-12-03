@@ -1,0 +1,9 @@
+#!/usr/bin/python3
+import argparse, time
+def main():
+    p = argparse.ArgumentParser(prog="usleep", description="Sleep for microseconds")
+    p.add_argument("microseconds", type=int)
+    a = p.parse_args()
+    time.sleep(a.microseconds / 1_000_000)
+if __name__ == "__main__":
+    main()

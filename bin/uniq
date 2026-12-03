@@ -1,0 +1,43 @@
+#!/usr/bin/python3
+import argparse
+import sys
+
+def main():
+    p = argparse.ArgumentParser(prog="uniq", description="Report or omit repeated lines")
+    p.add_argument("inp", nargs="?", default="-")
+    p.add_argument("out", nargs="?", default="-")
+    p.add_argument("-c", "--count", action="store_true")
+    p.add_argument("-d", "--repeated", action="store_true")
+    p.add_argument("-u", "--unique", action="store_true")
+    p.add_argument("-i", "--ignore-case", action="store_true")
+    args = p.parse_args()
+    inf = sys.stdin if args.inp == "-" else open(args.inp)
+    outf = sys.stdout if args.out == "-" else open(args.out, "w")
+    def norm(s):
+        return s.lower() if args.ignore_case else s
+    prev = None
+    count = 0
+    def emit(line, n):
+        if line is None:
+            return
+        if args.repeated and n < 2:
+            return
+        if args.unique and n != 1:
+            return
+        prefix = f"{n:7d} " if args.count else ""
+        outf.write(prefix + line)
+    with inf:
+        for line in inf:
+            if prev is None:
+                prev, count = line, 1
+            elif norm(line) == norm(prev):
+                count += 1
+            else:
+                emit(prev, count)
+                prev, count = line, 1
+        emit(prev, count)
+    if args.out != "-":
+        outf.close()
+
+if __name__ == "__main__":
+    main()

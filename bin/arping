@@ -1,0 +1,23 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob, select, pwd, grp, crypt
+def die(msg, code=1):
+    print(f"arping: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='arping', description='Send ARP REQUEST to a neighbour host')
+    p.add_argument("host")
+    p.add_argument("-I", "--device", default="eth0")
+    p.add_argument("-c", type=int, default=1)
+    p.add_argument("-f", action="store_true")
+    p.add_argument("-D", action="store_true")
+    a = p.parse_args()
+    print(f"ARPING {a.host} via {a.device}")
+    print(open("/proc/net/arp").read())
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"arping: {e}", file=sys.stderr); sys.exit(1)

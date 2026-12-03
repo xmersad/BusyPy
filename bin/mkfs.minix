@@ -1,0 +1,24 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob
+def die(msg, code=1):
+    print(f"mkfs.minix: {msg}", file=sys.stderr)
+    sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='mkfs.minix', description='Make a MINIX filesystem (minimal)')
+    p.add_argument("device")
+    p.add_argument("-n", type=int, default=30)
+    a = p.parse_args()
+    fd=os.open(a.device, os.O_RDWR)
+    hdr=bytearray(1024); struct.pack_into("<H", hdr, 16, 0x138F)
+    os.write(fd, hdr); os.close(fd)
+    print(f"mkfs.minix: {a.device}")
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except OSError as e:
+        print(f"mkfs.minix: {e}", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        sys.exit(130)

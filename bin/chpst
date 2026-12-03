@@ -1,0 +1,36 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, socket, struct, glob, ctypes, fcntl, signal, pwd, grp, hashlib, shutil, json, re, stat, select, base64, binascii, math
+def die(msg, code=1):
+    print(f"chpst: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='chpst', description='Change process state and run a program')
+    p.add_argument("command", nargs=argparse.REMAINDER)
+    p.add_argument("-u")
+    p.add_argument("-e")
+    p.add_argument("-n", type=int)
+    p.add_argument("-/")
+    a, rest = p.parse_known_args()
+
+args = rest + a.command
+user = None; envdir=None; nice=None; root=None; cmd=[]
+i=0
+# argparse already took known; rest is command
+cmd = args
+if a.n is not None: os.nice(a.n)
+if a.u:
+    pw = pwd.getpwnam(a.u.split(":")[0]); os.setgid(pw.pw_gid); os.setuid(pw.pw_uid)
+if a.e:
+    for n in os.listdir(a.e):
+        os.environ[n] = open(os.path.join(a.e,n)).read().strip("\n")
+if not cmd: die("missing command")
+os.execvp(cmd[0], cmd)
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"chpst: {e}", file=sys.stderr); sys.exit(1)

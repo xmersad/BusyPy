@@ -1,0 +1,56 @@
+#!/usr/bin/python3
+import argparse
+import sys
+
+def count(stream):
+    data = stream.read()
+    if isinstance(data, str):
+        data = data.encode()
+    lines = data.count(b"\n")
+    words = len(data.split())
+    chars = len(data.decode("utf-8", "replace"))
+    bytes_ = len(data)
+    return lines, words, chars, bytes_
+
+def main():
+    p = argparse.ArgumentParser(prog="wc", description="Print newline, word, and byte counts")
+    p.add_argument("files", nargs="*")
+    p.add_argument("-l", "--lines", action="store_true")
+    p.add_argument("-w", "--words", action="store_true")
+    p.add_argument("-c", "--bytes", action="store_true")
+    p.add_argument("-m", "--chars", action="store_true")
+    args = p.parse_args()
+    show_all = not (args.lines or args.words or args.bytes or args.chars)
+    files = args.files or ["-"]
+    total = [0, 0, 0, 0]
+    for f in files:
+        stream = sys.stdin.buffer if f == "-" else open(f, "rb")
+        with stream:
+            l, w, c, b = count(stream)
+        total = [a + b_ for a, b_ in zip(total, (l, w, c, b))]
+        parts = []
+        if show_all or args.lines:
+            parts.append(str(l))
+        if show_all or args.words:
+            parts.append(str(w))
+        if args.chars:
+            parts.append(str(c))
+        if show_all or args.bytes:
+            parts.append(str(b))
+        label = "" if f == "-" else f
+        print(" ".join(parts) + (f" {label}" if label else ""))
+    if len(files) > 1:
+        parts = []
+        l, w, c, b = total
+        if show_all or args.lines:
+            parts.append(str(l))
+        if show_all or args.words:
+            parts.append(str(w))
+        if args.chars:
+            parts.append(str(c))
+        if show_all or args.bytes:
+            parts.append(str(b))
+        print(" ".join(parts) + " total")
+
+if __name__ == "__main__":
+    main()

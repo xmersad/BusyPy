@@ -1,0 +1,32 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob, select, pwd, grp, crypt
+def die(msg, code=1):
+    print(f"brctl: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='brctl', description='Ethernet bridge administration')
+    p.add_argument("command")
+    p.add_argument("args", nargs="*")
+    a = p.parse_args()
+    cmd, args=a.command, a.args
+    sysfs="/sys/class/net"
+    if cmd=="show":
+        for n in os.listdir(sysfs):
+            if os.path.exists(os.path.join(sysfs,n,"bridge")): print(n)
+        return
+    if cmd=="addbr":
+        open("/sys/class/net","r")
+        os.system(f"ip link add {args[0]} type bridge")
+        return
+    if cmd=="delbr": os.system(f"ip link del {args[0]}"); return
+    if cmd=="addif": os.system(f"ip link set {args[1]} master {args[0]}"); return
+    if cmd=="delif": os.system(f"ip link set {args[1]} nomaster"); return
+    p.print_help()
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"brctl: {e}", file=sys.stderr); sys.exit(1)

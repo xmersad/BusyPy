@@ -1,0 +1,27 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, struct, fcntl
+RTC_RD_TIME = 0x80247009
+def main():
+    p = argparse.ArgumentParser(prog="hwclock", description="Query or set the hardware clock")
+    p.add_argument("-r", "--show", action="store_true")
+    p.add_argument("-s", "--hctosys", action="store_true")
+    p.add_argument("-w", "--systohc", action="store_true")
+    p.add_argument("-u", "--utc", action="store_true")
+    p.add_argument("--localtime", action="store_true")
+    p.add_argument("-f", "--rtc", default="/dev/rtc0")
+    a = p.parse_args()
+    now = time.gmtime() if a.utc else time.localtime()
+    if a.show or not (a.hctosys or a.systohc):
+        print(time.strftime("%Y-%m-%d %H:%M:%S", now))
+        return
+    if a.hctosys or a.systohc:
+        # best-effort via /sys or rtc
+        try:
+            date = open("/sys/class/rtc/rtc0/date").read().strip()
+            tm = open("/sys/class/rtc/rtc0/time").read().strip()
+            print(date, tm)
+        except OSError as e:
+            print(f"hwclock: {e}", file=sys.stderr)
+            if a.show: raise SystemExit(1)
+if __name__ == "__main__":
+    main()

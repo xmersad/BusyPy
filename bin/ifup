@@ -1,0 +1,22 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob, select, pwd, grp, crypt
+def die(msg, code=1):
+    print(f"ifup: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='ifup', description='Bring a network interface up')
+    p.add_argument("iface")
+    p.add_argument("-a", action="store_true")
+    p.add_argument("-n", action="store_true")
+    a = p.parse_args()
+    os.system(f"ip link set {a.iface} up")
+    conf="/etc/network/interfaces"
+    if os.path.exists(conf): print(open(conf).read())
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"ifup: {e}", file=sys.stderr); sys.exit(1)

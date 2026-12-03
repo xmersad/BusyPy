@@ -1,0 +1,11 @@
+dicttoxml2-2.1.0.dist-info/METADATA,sha256=_3AhVoVfRRvtdxrazoICF3w9Wscw-ar8BefIPGuTZ9k,3153
+dicttoxml2-2.1.0.dist-info/RECORD,,
+dicttoxml2-2.1.0.dist-info/WHEEL,sha256=_zCd3N1l69ArxyTb8rzEoP9TpbYXkqRFSNOD5OuxnTs,91
+dicttoxml2-2.1.0.dist-info/licenses/LICENCE.txt,sha256=RRQRS9naCy-_jE-iZMDmzID9QeasfwnXo5ohVmKVHHw,14849
+dicttoxml2-2.1.0.dist-info/top_level.txt,sha256=ZaBeZRSTPonOU-1Lyb1O-M-OB1QqGa9UQIqJIXrxxOI,11
+dicttoxml2/__init__.py,sha256=1PrMaKlm_TfVAahoV4AD68JtEMTQqaOe9SeCtDCHCOo,911
+dicttoxml2/api.py,sha256=F4jKvSXc73tnLDCSQyPS-EK6Hv5eUGg3xoKpXLE2HIE,1797
+dicttoxml2/converters.py,sha256=6amekmOQHie15I0bF8c1mHjS2cBhzOiOWxEuToF8HTU,7619
+dicttoxml2/py.typed,sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU,0
+dicttoxml2/utils.py,sha256=UKJhvjYS_qSBB-IlJLEnQn0pChCe94JB3HKtv2VP6ts,3049
+dicttoxml2/version.py,sha256=Ht23iGXuuCT0i23Z7TM2C-nmGSN7Vr1LxLUFqB_bmdw,44

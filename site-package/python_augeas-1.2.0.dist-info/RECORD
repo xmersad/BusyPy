@@ -1,0 +1,9 @@
+_augeas.abi3.so,sha256=h1MyZypdUWB_dx2jFPpHHGkmoT1yhvjF_9qD4BH58mA,58968
+augeas/__init__.py,sha256=xdsgxNTB7pkstXlY6vBUXDeLEtcPLSEx0LKJx9AftpA,32315
+augeas/ffi.py,sha256=OVNZsI-w6Df2BOz8pLD6xfycQoDgO43kVv-WpuR0xME,3423
+python_augeas-1.2.0.dist-info/METADATA,sha256=2V_w32IuCzwt7VLsiMfZF5uFLmmFsmAQRg61hd9nz_w,883
+python_augeas-1.2.0.dist-info/RECORD,,
+python_augeas-1.2.0.dist-info/WHEEL,sha256=OBES_DC5_xBcJPfzG6IU9Gohh6ADYoYi1sgtltqsIGI,105
+python_augeas-1.2.0.dist-info/licenses/AUTHORS,sha256=5XV89Wf5ockjcLDTCmPJkcQn11bETXmJ4lmDlxQUc6o,259
+python_augeas-1.2.0.dist-info/licenses/COPYING,sha256=3GJlINzVOiL3J68-5Cx3DlbJemT-OtsGN5nYqwMv5VE,26530
+python_augeas-1.2.0.dist-info/top_level.txt,sha256=_Y0uKDlcZ59AgvPoVyH3uIHzPycRIDN_YMNFQYwPl2s,15

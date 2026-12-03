@@ -1,0 +1,30 @@
+#!/usr/bin/python3
+import argparse, random, sys
+def main():
+    p = argparse.ArgumentParser(prog="shuf", description="Generate random permutations")
+    p.add_argument("file", nargs="?")
+    p.add_argument("-e", "--echo", nargs="*", dest="echo")
+    p.add_argument("-i", "--input-range")
+    p.add_argument("-n", "--head-count", type=int)
+    p.add_argument("-r", "--repeat", action="store_true")
+    p.add_argument("-o", "--output")
+    a = p.parse_args()
+    if a.input_range:
+        lo, hi = a.input_range.split("-")
+        items = [str(i) for i in range(int(lo), int(hi)+1)]
+    elif a.echo is not None:
+        items = a.echo
+    else:
+        fh = sys.stdin if not a.file or a.file == "-" else open(a.file)
+        items = [ln.rstrip("\n") for ln in fh]
+    if a.repeat and a.head_count:
+        items = [random.choice(items) for _ in range(a.head_count)]
+    else:
+        random.shuffle(items)
+        if a.head_count is not None:
+            items = items[:a.head_count]
+    out = open(a.output, "w") if a.output else sys.stdout
+    for it in items:
+        print(it, file=out)
+if __name__ == "__main__":
+    main()

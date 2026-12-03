@@ -1,0 +1,10 @@
+creedsolo.cpython-314-aarch64-linux-gnu.so,sha256=VfzjyFyTPxJrN27hqHvQk6SQH7DGeNQ88LYZtJXrLM8,460568
+reedsolo-2.0.13.dist-info/METADATA,sha256=2xVRqxTnbNZSu7xFl1DE02ziHs1OYWNTJqi_AVBPFWE,31819
+reedsolo-2.0.13.dist-info/RECORD,,
+reedsolo-2.0.13.dist-info/WHEEL,sha256=JwZHI6ddRV47sU0bXmVmLDcmiXcJLJ7uQY_ILb6JFek,105
+reedsolo-2.0.13.dist-info/licenses/LICENSE,sha256=LalTbCO3K6wVYDux-Nvyadxo7PvDWnX40Kqcsgm6CTQ,2388
+reedsolo-2.0.13.dist-info/top_level.txt,sha256=pe5IkV9rame6X1Zi4MhsHY7LLgay6RU4cI-IwLGqIa8,30
+reedsolo.py,sha256=99ORiDWnpenUkHKy6pUeD_00Ma_H7ApJnqL96muSV9o,77739
+tests/perf.py,sha256=UhcOqc9dfgmu4pxoOpejeu6EbVQxqlAxpUEQCI6Gzl4,1448
+tests/test_creedsolo.py,sha256=XPHpMGF4GI1LTnB2vgWQHIIw9Ui9YahtKvCc6R4f7KM,38905
+tests/test_reedsolo.py,sha256=k1Opfl_7LP6iEdoWcuV5tK43dzOR4VpvmeTBgz3W3i0,34123

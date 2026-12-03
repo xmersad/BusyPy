@@ -1,0 +1,14 @@
+#!/usr/bin/python3
+import argparse
+import os
+import pwd
+import grp
+def main():
+    p = argparse.ArgumentParser(prog="groups", description="Print group memberships")
+    p.add_argument("user", nargs="?", help="Username")
+    args = p.parse_args()
+    pw = pwd.getpwnam(args.user) if args.user else pwd.getpwuid(os.getuid())
+    gids = os.getgrouplist(pw.pw_name, pw.pw_gid)
+    print(" ".join(grp.getgrgid(g).gr_name for g in gids))
+if __name__ == "__main__":
+    main()

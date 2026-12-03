@@ -1,0 +1,12 @@
+#!/usr/bin/python3
+import argparse, os
+def main():
+    p = argparse.ArgumentParser(prog="delgroup", description="Remove a group from the system")
+    p.add_argument("group")
+    a = p.parse_args()
+    path="/etc/group"
+    lines = open(path).read().splitlines(True)
+    open(path,"w").writelines(l for l in lines if not l.startswith(a.group+":"))
+    print(f"removed group {a.group}")
+if __name__ == "__main__":
+    main()

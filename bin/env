@@ -1,0 +1,27 @@
+#!/usr/bin/python3
+import argparse
+import os
+import sys
+def main():
+    p = argparse.ArgumentParser(prog="env", description="Run a program in a modified environment")
+    p.add_argument("-i", "--ignore-environment", action="store_true", help="Start with an empty environment")
+    p.add_argument("-u", "--unset", action="append", default=[], help="Remove variable")
+    p.add_argument("vars_and_cmd", nargs="*", help="NAME=VALUE and command")
+    args = p.parse_args()
+    env = {{}} if args.ignore_environment else os.environ.copy()
+    for name in args.unset:
+        env.pop(name, None)
+    cmd = []
+    for item in args.vars_and_cmd:
+        if not cmd and "=" in item:
+            k, v = item.split("=", 1)
+            env[k] = v
+        else:
+            cmd.append(item)
+    if not cmd:
+        for k, v in sorted(env.items()):
+            print(f"{{k}}={{v}}")
+        return
+    os.execvpe(cmd[0], cmd, env)
+if __name__ == "__main__":
+    main()

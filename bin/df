@@ -1,0 +1,51 @@
+#!/usr/bin/python3
+import argparse, os
+def human(n):
+    for u in ["","K","M","G","T"]:
+        if abs(n) < 1024: return f"{n:.1f}{u}" if u else str(int(n))
+        n /= 1024
+    return f"{n:.1f}P"
+def main():
+    p = argparse.ArgumentParser(prog="df", description="Report file system disk space usage")
+    p.add_argument("files", nargs="*")
+    p.add_argument("-h", "--human-readable", action="store_true")
+    p.add_argument("-k", action="store_true")
+    p.add_argument("-T", "--print-type", action="store_true")
+    p.add_argument("-i", "--inodes", action="store_true")
+    a = p.parse_args()
+    mounts = []
+    with open("/proc/mounts") as fh:
+        for line in fh:
+            dev, mp, fstype, *_ = line.split()
+            mounts.append((dev, mp, fstype))
+    if a.files:
+        wanted = []
+        for f in a.files:
+            path = os.path.realpath(f)
+            best = None
+            for m in mounts:
+                if path == m[1] or path.startswith(m[1].rstrip("/")+"/") or m[1]=="/":
+                    if best is None or len(m[1]) > len(best[1]):
+                        best = m
+            if best: wanted.append(best)
+        mounts = wanted
+    hdr = ["Filesystem","1K-blocks","Used","Available","Use%","Mounted on"]
+    if a.inodes: hdr = ["Filesystem","Inodes","IUsed","IFree","IUse%","Mounted on"]
+    print("\t".join(hdr))
+    for dev, mp, fstype in mounts:
+        try: st = os.statvfs(mp)
+        except OSError: continue
+        if a.inodes:
+            total, free = st.f_files, st.f_ffree
+            used = total-free
+            pct = f"{int(used*100/total)}%" if total else "-"
+            print(f"{dev}\t{total}\t{used}\t{free}\t{pct}\t{mp}")
+        else:
+            b = st.f_frsize
+            total, avail, free = st.f_blocks*b, st.f_bavail*b, st.f_bfree*b
+            used = total-free
+            pct = f"{int(used*100/total)}%" if total else "-"
+            fmt = human if a.human_readable else (lambda n: str(n//1024))
+            print(f"{dev}\t{fmt(total)}\t{fmt(used)}\t{fmt(avail)}\t{pct}\t{mp}")
+if __name__ == "__main__":
+    main()

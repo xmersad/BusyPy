@@ -1,0 +1,9 @@
+#!/usr/bin/python3
+import argparse
+import os
+import pwd
+def main():
+    argparse.ArgumentParser(prog="whoami", description="Print effective user name").parse_args()
+    print(pwd.getpwuid(os.geteuid()).pw_name)
+if __name__ == "__main__":
+    main()

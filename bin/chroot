@@ -1,0 +1,13 @@
+#!/usr/bin/python3
+import argparse, os, sys
+def main():
+    p = argparse.ArgumentParser(prog="chroot", description="Run command or shell with special root directory")
+    p.add_argument("newroot")
+    p.add_argument("command", nargs=argparse.REMAINDER)
+    a = p.parse_args()
+    os.chroot(a.newroot)
+    os.chdir("/")
+    cmd = a.command or [os.environ.get("SHELL", "/bin/sh")]
+    os.execvp(cmd[0], cmd)
+if __name__ == "__main__":
+    main()

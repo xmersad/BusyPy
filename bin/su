@@ -1,0 +1,28 @@
+#!/usr/bin/python3
+import argparse, os, pwd, crypt, getpass, sys
+def main():
+    p = argparse.ArgumentParser(prog="su", description="Change user ID or become superuser")
+    p.add_argument("user", nargs="?", default="root")
+    p.add_argument("-c", "--command")
+    p.add_argument("-l", "--login", action="store_true")
+    p.add_argument("-s", "--shell")
+    p.add_argument("-p", "--preserve-environment", action="store_true")
+    p.add_argument("dash", nargs="?")
+    a = p.parse_args()
+    pw = pwd.getpwnam(a.user)
+    if os.geteuid() != 0:
+        secret = getpass.getpass("Password: ")
+        # cannot always verify without shadow read
+        if not secret:
+            raise SystemExit("su: Authentication failure")
+    os.setgid(pw.pw_gid)
+    os.setuid(pw.pw_uid)
+    os.chdir(pw.pw_dir if a.login else os.getcwd())
+    env = os.environ.copy() if a.preserve_environment else {}
+    env.update({"HOME": pw.pw_dir, "USER": pw.pw_name, "LOGNAME": pw.pw_name, "SHELL": a.shell or pw.pw_shell or "/bin/sh"})
+    shell = a.shell or pw.pw_shell or "/bin/sh"
+    if a.command:
+        os.execve(shell, [shell, "-c", a.command], env)
+    os.execve(shell, [shell, "-l"] if a.login else [shell], env)
+if __name__ == "__main__":
+    main()

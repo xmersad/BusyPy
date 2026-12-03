@@ -1,0 +1,21 @@
+#!/usr/bin/python3
+import argparse
+import os
+import stat
+import sys
+
+def main():
+    p = argparse.ArgumentParser(prog="mkfifo", description="Make FIFOs (named pipes)")
+    p.add_argument("name", nargs="+")
+    p.add_argument("-m", "--mode", default="0666")
+    args = p.parse_args()
+    mode = int(args.mode, 8)
+    for name in args.name:
+        try:
+            os.mkfifo(name, mode)
+        except OSError as e:
+            print(f"mkfifo: {e}", file=sys.stderr)
+            raise SystemExit(1)
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,20 @@
+#!/usr/bin/python3
+import argparse, base64, sys
+def main():
+    p = argparse.ArgumentParser(prog="base64", description="Base64 encode or decode")
+    p.add_argument("file", nargs="?")
+    p.add_argument("-d", "--decode", action="store_true")
+    p.add_argument("-w", "--wrap", type=int, default=76)
+    a = p.parse_args()
+    data = sys.stdin.buffer.read() if not a.file or a.file == "-" else open(a.file, "rb").read()
+    if a.decode:
+        sys.stdout.buffer.write(base64.b64decode(data))
+    else:
+        enc = base64.b64encode(data).decode("ascii")
+        if a.wrap > 0:
+            for i in range(0, len(enc), a.wrap):
+                print(enc[i:i+a.wrap])
+        else:
+            print(enc)
+if __name__ == "__main__":
+    main()

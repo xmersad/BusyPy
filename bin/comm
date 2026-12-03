@@ -1,0 +1,27 @@
+#!/usr/bin/python3
+import argparse, sys
+def load(path):
+    fh = sys.stdin if path == "-" else open(path)
+    with fh:
+        return [ln.rstrip("\n") for ln in fh]
+def main():
+    p = argparse.ArgumentParser(prog="comm", description="Compare two sorted files line by line")
+    p.add_argument("file1"); p.add_argument("file2")
+    p.add_argument("-1", dest="h1", action="store_true", help="Suppress column 1")
+    p.add_argument("-2", dest="h2", action="store_true", help="Suppress column 2")
+    p.add_argument("-3", dest="h3", action="store_true", help="Suppress column 3")
+    a = p.parse_args()
+    A, B = load(a.file1), load(a.file2)
+    i = j = 0
+    while i < len(A) or j < len(B):
+        if j >= len(B) or (i < len(A) and A[i] < B[j]):
+            if not a.h1: print(A[i])
+            i += 1
+        elif i >= len(A) or A[i] > B[j]:
+            if not a.h2: print(("\t" if not a.h1 else "") + B[j])
+            j += 1
+        else:
+            if not a.h3: print(("\t" if not a.h1 else "") + ("\t" if not a.h2 else "") + A[i])
+            i += 1; j += 1
+if __name__ == "__main__":
+    main()

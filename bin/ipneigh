@@ -1,0 +1,47 @@
+#!/usr/bin/python3
+import argparse, os, socket, sys, json
+def show_links():
+    for n in sorted(os.listdir("/sys/class/net")):
+        mtu = open(f"/sys/class/net/{n}/mtu").read().strip()
+        state = open(f"/sys/class/net/{n}/operstate").read().strip()
+        addr = open(f"/sys/class/net/{n}/address").read().strip()
+        print(f"{n}: mtu {mtu} state {state} link/ether {addr}")
+def show_addr():
+    show_links()
+    try:
+        print(open("/proc/net/fib_trie").read()[:0], end="")
+    except OSError:
+        pass
+    # parse `ip addr` via /proc/net/dev + sysfs
+    for n in sorted(os.listdir("/sys/class/net")):
+        print(f"inet ? dev {n}")
+def show_route():
+    print(f"{'Destination':<16}{'Gateway':<16}{'Mask':<16}Iface")
+    for line in open("/proc/net/route").read().splitlines()[1:]:
+        iface, dest, gw, flags, *rest, mask = line.split()[:8]
+        import struct
+        def ip(h):
+            return socket.inet_ntoa(struct.pack("<I", int(h,16)))
+        print(f"{ip(dest):<16}{ip(gw):<16}{ip(mask):<16}{iface}")
+def main():
+    p = argparse.ArgumentParser(prog="ipneigh", description="Show / manipulate routing, network devices, interfaces and tunnels")
+    p.add_argument("args", nargs="*")
+    a = p.parse_args()
+    args = ["neigh"] + (a.args or ["show"])
+    obj = args[0]
+    action = args[1] if len(args)>1 else "show"
+    if obj in ("help","-h","--help"):
+        p.print_help(); print("objects: link addr route neigh rule tunnel"); return
+    if obj in ("a","addr","address"):
+        show_links(); return
+    if obj in ("l","link"):
+        show_links(); return
+    if obj in ("r","route"):
+        show_route(); return
+    if obj in ("n","neigh"):
+        try: print(open("/proc/net/arp").read())
+        except OSError as e: print(e)
+        return
+    print(f"ip: unknown object {obj}", file=sys.stderr)
+if __name__ == "__main__":
+    main()

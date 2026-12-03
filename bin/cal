@@ -1,0 +1,22 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, pwd, grp, stat, json, math
+def main():
+    p = argparse.ArgumentParser(prog='cal', description='Display a calendar')
+    p.add_argument("month", nargs="?", type=int)
+    p.add_argument("year", nargs="?", type=int)
+    p.add_argument("-y", "--year", dest="year_only", action="store_true")
+
+    a = p.parse_args()
+    import calendar, datetime
+    now = datetime.date.today()
+    y = a.year or now.year
+    m = a.month or now.month
+    print(calendar.calendar(y) if a.year_only or (a.year and not a.month) else calendar.month(y, m))
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)

@@ -1,0 +1,28 @@
+#!/usr/bin/python3
+import argparse
+import sys
+
+def main():
+    p = argparse.ArgumentParser(prog="nl", description="Number lines of files")
+    p.add_argument("files", nargs="*")
+    p.add_argument("-b", "--body-numbering", default="t", help="a=all, t=nonempty, n=none")
+    p.add_argument("-v", "--starting-line-number", type=int, default=1)
+    p.add_argument("-i", "--line-increment", type=int, default=1)
+    p.add_argument("-w", "--number-width", type=int, default=6)
+    args = p.parse_args()
+    n = args.starting_line_number
+    files = args.files or ["-"]
+    for f in files:
+        stream = sys.stdin if f == "-" else open(f, "r", encoding="utf-8", errors="replace")
+        with stream:
+            for line in stream:
+                nonempty = bool(line.strip("\n"))
+                number = args.body_numbering == "a" or (args.body_numbering == "t" and nonempty)
+                if number:
+                    print(f"{str(n).rjust(args.number_width)}\t{line}", end="" if line.endswith("\n") else "\n")
+                    n += args.line_increment
+                else:
+                    print(f"{' ' * args.number_width}\t{line}", end="" if line.endswith("\n") else "\n")
+
+if __name__ == "__main__":
+    main()

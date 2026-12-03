@@ -1,0 +1,12 @@
+#!/usr/bin/python3
+import argparse, sys, zlib
+def main():
+    p = argparse.ArgumentParser(prog="cksum", description="Checksum and count the bytes in a file")
+    p.add_argument("files", nargs="*")
+    a = p.parse_args()
+    files = a.files or ["-"]
+    for f in files:
+        data = sys.stdin.buffer.read() if f == "-" else open(f, "rb").read()
+        print(f"{zlib.crc32(data) & 0xffffffff} {len(data)}" + ("" if f == "-" else f" {f}"))
+if __name__ == "__main__":
+    main()

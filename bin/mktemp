@@ -1,0 +1,35 @@
+#!/usr/bin/python3
+import argparse
+import os
+import tempfile
+
+def main():
+    p = argparse.ArgumentParser(prog="mktemp", description="Create a temporary file or directory")
+    p.add_argument("template", nargs="?", default="tmp.XXXXXX")
+    p.add_argument("-d", "--directory", action="store_true")
+    p.add_argument("-p", "--tmpdir", default=os.environ.get("TMPDIR", "/tmp"))
+    p.add_argument("-u", "--dry-run", action="store_true")
+    p.add_argument("-q", "--quiet", action="store_true")
+    args = p.parse_args()
+    tmpl = args.template
+    prefix, suffix = tmpl, ""
+    if "XXXXXX" in tmpl:
+        i = tmpl.find("XXXXXX")
+        prefix, suffix = tmpl[:i], tmpl[i + 6:]
+    dirpath = args.tmpdir if not os.path.isabs(tmpl) else None
+    if os.path.isabs(tmpl):
+        dirpath = os.path.dirname(tmpl)
+        prefix = os.path.basename(prefix)
+    if args.directory:
+        path = tempfile.mkdtemp(prefix=prefix, suffix=suffix, dir=dirpath)
+        if args.dry_run:
+            os.rmdir(path)
+    else:
+        fd, path = tempfile.mkstemp(prefix=prefix, suffix=suffix, dir=dirpath)
+        os.close(fd)
+        if args.dry_run:
+            os.unlink(path)
+    print(path)
+
+if __name__ == "__main__":
+    main()

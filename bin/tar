@@ -1,0 +1,50 @@
+#!/usr/bin/python3
+import argparse, tarfile, os, sys
+def main():
+    p = argparse.ArgumentParser(prog="tar", description="Archiving utility")
+    p.add_argument("files", nargs="*")
+    p.add_argument("-c", "--create", action="store_true")
+    p.add_argument("-x", "--extract", action="store_true")
+    p.add_argument("-t", "--list", action="store_true")
+    p.add_argument("-f", "--file", default="-")
+    p.add_argument("-v", "--verbose", action="store_true")
+    p.add_argument("-z", "--gzip", action="store_true")
+    p.add_argument("-j", "--bzip2", action="store_true")
+    p.add_argument("-J", "--xz", action="store_true")
+    p.add_argument("-C", "--directory")
+    p.add_argument("-A", "--auto-compress", action="store_true")
+    a = p.parse_args()
+    mode_base = "w" if a.create else "r"
+    comp = ""
+    name = a.file
+    if a.gzip or name.endswith(".gz") or name.endswith(".tgz"):
+        comp = ":gz"
+    elif a.bzip2 or name.endswith(".bz2"):
+        comp = ":bz2"
+    elif a.xz or name.endswith(".xz"):
+        comp = ":xz"
+    if a.directory:
+        os.chdir(a.directory)
+    if a.create:
+        if name == "-":
+            tf = tarfile.open(fileobj=sys.stdout.buffer, mode="w"+comp.replace(":", "|"))
+        else:
+            tf = tarfile.open(name, mode="w"+comp)
+        with tf:
+            for f in a.files:
+                tf.add(f)
+                if a.verbose:
+                    print(f)
+    else:
+        tf = tarfile.open(fileobj=sys.stdin.buffer, mode="r|*") if name == "-" else tarfile.open(name, mode="r"+comp)
+        with tf:
+            if a.list:
+                for m in tf.getmembers():
+                    print(m.name)
+            else:
+                tf.extractall(".")
+                if a.verbose:
+                    for m in tf.getmembers():
+                        print(m.name)
+if __name__ == "__main__":
+    main()

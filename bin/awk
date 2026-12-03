@@ -1,0 +1,81 @@
+#!/usr/bin/python3
+import argparse, re, sys
+def main():
+    p = argparse.ArgumentParser(prog="awk", description="Pattern scanning and processing language (subset)")
+    p.add_argument("program", nargs="?")
+    p.add_argument("files", nargs="*")
+    p.add_argument("-F", "--field-separator", default=None)
+    p.add_argument("-f", "--file", help="Program file")
+    p.add_argument("-v", action="append", default=[], help="var=value")
+    a = p.parse_args()
+    prog = open(a.file).read() if a.file else a.program
+    if not prog:
+        raise SystemExit("awk: no program")
+    files = a.files or ["-"]
+    env = {}
+    for item in a.v:
+        k, v = item.split("=", 1)
+        env[k] = v
+    fs = a.field_separator
+    # very small awk: patterns { print ... } and NR, NF, $0, $n
+    rules = []
+    for m in re.finditer(r'(BEGIN|END|/[^/]*/)?\s*\{([^}]*)\}', prog):
+        rules.append((m.group(1) or "", m.group(2).strip()))
+    if not rules and prog.strip():
+        rules.append(("", prog.strip()))
+    def run_action(action, fields, line, nr):
+        local = dict(env)
+        local.update({"NR": nr, "NF": len(fields)-1, "FS": fs or " "})
+        for i, f in enumerate(fields):
+            local[f"${i}"] = f
+        # replace $n
+        expr = action
+        expr = expr.replace("$0", repr(line.rstrip("\n")))
+        for i in range(len(fields)-1, 0, -1):
+            expr = expr.replace(f"${i}", repr(fields[i]))
+        expr = expr.replace("print", "PRINT")
+        def PRINT(*args, **kwargs):
+            if not args:
+                print(line, end="" if line.endswith("\n") else "\n")
+            else:
+                print(*args)
+        ns = {"PRINT": PRINT, "NR": nr, "NF": len(fields)-1}
+        ns.update(env)
+        if expr.strip() in ("PRINT", "PRINT "):
+            PRINT()
+            return
+        # print foo
+        m = re.match(r"PRINT(?:\s+(.*))?$", expr.strip())
+        if m:
+            if m.group(1):
+                try:
+                    print(eval(m.group(1), {"__builtins__": {}}, ns))
+                except Exception:
+                    print(m.group(1).strip().strip('"').strip("'"))
+            else:
+                PRINT()
+            return
+    nr = 0
+    for rule, action in rules:
+        if rule == "BEGIN":
+            run_action(action, [""], "", 0)
+    for path in files:
+        fh = sys.stdin if path == "-" else open(path)
+        with fh:
+            for line in fh:
+                nr += 1
+                fields = [line.rstrip("\n")] + (re.split(fs, line.rstrip("\n")) if fs else line.split())
+                fields = [line.rstrip("\n")] + fields[1:] if fs else [line.rstrip("\n")] + line.split()
+                for rule, action in rules:
+                    if rule in ("BEGIN", "END"):
+                        continue
+                    ok = True
+                    if rule.startswith("/") and rule.endswith("/"):
+                        ok = re.search(rule[1:-1], line) is not None
+                    if ok:
+                        run_action(action, fields, line, nr)
+    for rule, action in rules:
+        if rule == "END":
+            run_action(action, [""], "", nr)
+if __name__ == "__main__":
+    main()

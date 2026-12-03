@@ -1,0 +1,39 @@
+#!/usr/bin/python3
+import argparse, os, signal, sys, time
+def main():
+    p = argparse.ArgumentParser(prog="timeout", description="Run a command with a time limit")
+    p.add_argument("duration")
+    p.add_argument("command", nargs=argparse.REMAINDER)
+    p.add_argument("-s", "--signal", default="TERM")
+    p.add_argument("-k", "--kill-after")
+    p.add_argument("--preserve-status", action="store_true")
+    a = p.parse_args()
+    if not a.command:
+        raise SystemExit("timeout: missing command")
+    def secs(s):
+        mul = {"s":1,"m":60,"h":3600,"d":86400}
+        if s[-1] in mul: return float(s[:-1])*mul[s[-1]]
+        return float(s)
+    dur = secs(a.duration)
+    sig = a.signal.lstrip("-")
+    n = int(sig) if sig.isdigit() else getattr(signal, sig if sig.startswith("SIG") else "SIG"+sig)
+    pid = os.fork()
+    if pid == 0:
+        os.execvp(a.command[0], a.command)
+    t0 = time.time()
+    while True:
+        wpid, status = os.waitpid(pid, os.WNOHANG)
+        if wpid:
+            rc = os.waitstatus_to_exitcode(status) if hasattr(os, "waitstatus_to_exitcode") else (status >> 8)
+            raise SystemExit(rc)
+        if time.time() - t0 >= dur:
+            os.kill(pid, n)
+            if a.kill_after:
+                time.sleep(secs(a.kill_after))
+                try: os.kill(pid, signal.SIGKILL)
+                except OSError: pass
+            os.waitpid(pid, 0)
+            raise SystemExit(124)
+        time.sleep(0.05)
+if __name__ == "__main__":
+    main()

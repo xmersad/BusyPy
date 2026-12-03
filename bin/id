@@ -1,0 +1,36 @@
+#!/usr/bin/python3
+import argparse
+import os
+import pwd
+import grp
+def main():
+    p = argparse.ArgumentParser(prog="id", description="Print real and effective user and group IDs")
+    p.add_argument("user", nargs="?", help="Username")
+    p.add_argument("-u", "--user", dest="print_uid", action="store_true", help="Print only UID")
+    p.add_argument("-g", "--group", action="store_true", help="Print only GID")
+    p.add_argument("-G", "--groups", action="store_true", help="Print all group IDs")
+    p.add_argument("-n", "--name", action="store_true", help="Print names instead of numbers")
+    args = p.parse_args()
+    if args.user:
+        pw = pwd.getpwnam(args.user)
+        uid, gid = pw.pw_uid, pw.pw_gid
+    else:
+        uid, gid = os.getuid(), os.getgid()
+        pw = pwd.getpwuid(uid)
+    gids = os.getgrouplist(pw.pw_name, gid)
+    if args.print_uid:
+        print(pw.pw_name if args.name else uid)
+    elif args.group:
+        print(grp.getgrgid(gid).gr_name if args.name else gid)
+    elif args.groups:
+        if args.name:
+            print(" ".join(grp.getgrgid(g).gr_name for g in gids))
+        else:
+            print(" ".join(str(g) for g in gids))
+    else:
+        uname = pw.pw_name
+        gname = grp.getgrgid(gid).gr_name
+        extra = ",".join(f"{{g}}({{grp.getgrgid(g).gr_name}})" for g in gids)
+        print(f"uid={{uid}}({{uname}}) gid={{gid}}({{gname}}) groups={{extra}}")
+if __name__ == "__main__":
+    main()

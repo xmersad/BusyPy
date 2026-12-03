@@ -1,0 +1,21 @@
+#!/usr/bin/python3
+import argparse, socket, struct
+def ip(h):
+    return socket.inet_ntoa(struct.pack("<I", int(h,16)))
+def main():
+    p = argparse.ArgumentParser(prog="route", description="Show / manipulate the IP routing table")
+    p.add_argument("action", nargs="?")
+    p.add_argument("args", nargs="*")
+    p.add_argument("-n", action="store_true")
+    a = p.parse_args()
+    if not a.action or a.action in ("show","print"):
+        print(f"{'Destination':<16}{'Gateway':<16}{'Genmask':<16}Flags Iface")
+        for line in open("/proc/net/route").read().splitlines()[1:]:
+            iface, dest, gw, flags, *rest = line.split()
+            mask = rest[3] if len(rest)>3 else "0"
+            fl = flags
+            print(f"{ip(dest):<16}{ip(gw):<16}{ip(mask):<16}{fl} {iface}")
+        return
+    print("route: add/del requires netlink; table displayed above. Use ip route for changes.")
+if __name__ == "__main__":
+    main()

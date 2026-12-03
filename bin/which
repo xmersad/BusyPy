@@ -1,0 +1,24 @@
+#!/usr/bin/python3
+import argparse
+import os
+def main():
+    p = argparse.ArgumentParser(prog="which", description="Locate a command")
+    p.add_argument("command", nargs="+")
+    p.add_argument("-a", "--all", action="store_true", help="Print all matches")
+    args = p.parse_args()
+    paths = os.environ.get("PATH", "/bin:/usr/bin").split(":")
+    status = 0
+    for cmd in args.command:
+        found = False
+        for d in paths:
+            cand = os.path.join(d or ".", cmd)
+            if os.path.isfile(cand) and os.access(cand, os.X_OK):
+                print(cand)
+                found = True
+                if not args.all:
+                    break
+        if not found:
+            status = 1
+    raise SystemExit(status)
+if __name__ == "__main__":
+    main()
