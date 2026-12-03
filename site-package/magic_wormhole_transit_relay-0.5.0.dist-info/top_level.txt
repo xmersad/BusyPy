@@ -1,2 +1,0 @@
-twisted
-wormhole_transit_relay

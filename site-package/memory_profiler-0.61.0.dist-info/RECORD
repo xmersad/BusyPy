@@ -1,9 +1,0 @@
-memory_profiler-0.61.0.dist-info/METADATA,sha256=_oEsXKwevHgiSZfNuCp2Oqu4vUWmG4XzoWZ79k6vGP0,20028
-memory_profiler-0.61.0.dist-info/RECORD,,
-memory_profiler-0.61.0.dist-info/WHEEL,sha256=mOdXR9C3wMVov7cSY8PY-XCzo3SmmWCHvGQr5csJoao,91
-memory_profiler-0.61.0.dist-info/entry_points.txt,sha256=P4xndF09tttpTQE0aWHnNCjGMRhC2qZArqGTngIXRsk,37
-memory_profiler-0.61.0.dist-info/licenses/COPYING,sha256=UZJs6RuCg1Mu-p37AlGFgsFfScEFo6wYzOH3pJR-lq4,1550
-memory_profiler-0.61.0.dist-info/top_level.txt,sha256=pJWeFCK533YJNuLXBqHbUU3KCtS6EAALmXCcP9HGZq0,22
-memory_profiler.py,sha256=njwN5IGzfCj6paWfWQQpF4fW0s__esTAl9JQgwEEuPs,48527
-../../../bin/mprof,sha256=emzCvP5urKddIKugmgzlVCwX972IeqUlJj5Amn7Nbvg,203
-mprof.py,sha256=KYRunJpQWQaAGoy2S0zZeZ0TPIthiy6XcX-KEH0zXSY,35131

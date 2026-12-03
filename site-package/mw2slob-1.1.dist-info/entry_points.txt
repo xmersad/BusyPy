@@ -1,2 +1,0 @@
-[console_scripts]
-mw2slob = mw2slob.cli:main

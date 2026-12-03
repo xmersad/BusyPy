@@ -1,2 +1,0 @@
-twisted
-wormhole_mailbox_server

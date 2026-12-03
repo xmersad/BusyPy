@@ -1,9 +1,0 @@
-aiologstash-2.0.0.dist-info/METADATA,sha256=Vn6vFWkAezglSaDql1ZeCFeuO1wl2Abe_n4hBYQTexk,1735
-aiologstash-2.0.0.dist-info/RECORD,,
-aiologstash-2.0.0.dist-info/WHEEL,sha256=G2gURzTEtmeR8nrdXUJfNiB3VYVxigPQ-bEQujpNiNs,82
-aiologstash-2.0.0.dist-info/licenses/LICENSE,sha256=vt3zqAqqpx69Z2WxO8aAvQRQu4EZEknMiJU5Uj-UBOw,1152
-aiologstash/__init__.py,sha256=UBQ_KO9O1UFRSRmyaOqv39IsKj6cdGAfU1iuHYtaakc,1078
-aiologstash/base_handler.py,sha256=HBXIHNs-zLb6O3VVES4PTb1ZfZBiHnYe6Ag-1WGeHNc,4944
-aiologstash/log.py,sha256=iQ0EJUiXttv-cWagj3gmN4GqVUdxxMEYIig4DXloQkI,57
-aiologstash/py.typed,sha256=doHkFei4cJvOY_-OuGM3R1EjVrZtkLA3tQXxaZm9-vc,13
-aiologstash/tcp_handler.py,sha256=yhndQllMrosgirO6N4JFAZmbjEZM4mklV3wR0hHh17E,1547

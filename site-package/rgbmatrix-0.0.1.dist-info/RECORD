@@ -1,7 +1,0 @@
-rgbmatrix-0.0.1.dist-info/METADATA,sha256=TVRo9t5WMuJbkRPTto2EA3jpd8HFbjabs2UQYX2jVhU,233
-rgbmatrix-0.0.1.dist-info/RECORD,,
-rgbmatrix-0.0.1.dist-info/WHEEL,sha256=JwZHI6ddRV47sU0bXmVmLDcmiXcJLJ7uQY_ILb6JFek,105
-rgbmatrix-0.0.1.dist-info/top_level.txt,sha256=ko8ZzPTcDJbDaaW-4dXWWJW0mRVozHvixWaMfEc9WqM,24
-rgbmatrix/__init__.py,sha256=eDKZ07rbbF9ydg-2n6EX2T8MAzi7GWmnBzU6u8ratbs,219
-rgbmatrix/core.cpython-314-aarch64-linux-gnu.so,sha256=tMprtVjTrfC5a3IGqv0BM2en98GY6e23PQeWcloPfHs,190432
-rgbmatrix/graphics.cpython-314-aarch64-linux-gnu.so,sha256=IdWCRLQ5VBSbJL61phj7PJcmdwK09LJYvW5gkg4hUf8,125840

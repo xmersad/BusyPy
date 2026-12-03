@@ -1,3 +1,0 @@
-[console_scripts]
-mwresolvec = mwscrape.resolveconflicts:main
-mwscrape = mwscrape.scrape:main

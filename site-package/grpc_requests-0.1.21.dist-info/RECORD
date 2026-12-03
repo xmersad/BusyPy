@@ -1,9 +1,0 @@
-grpc_requests-0.1.21.dist-info/METADATA,sha256=N1GN_yMjteoH2u2N97bVZU386Qr-xgvKcNjOI-rGzzM,12649
-grpc_requests-0.1.21.dist-info/RECORD,,
-grpc_requests-0.1.21.dist-info/WHEEL,sha256=mOdXR9C3wMVov7cSY8PY-XCzo3SmmWCHvGQr5csJoao,91
-grpc_requests-0.1.21.dist-info/licenses/LICENSE,sha256=xx0jnfkXJvxRnG63LTGOxlggYnIysveWIZ6H3PNdCrQ,11357
-grpc_requests-0.1.21.dist-info/top_level.txt,sha256=Kr-xJrKA-Kd1cT9R9GGVRcCzEvP_vNTGXz8qlbXmF2w,14
-grpc_requests/__init__.py,sha256=KgP9zBVfpkGOb7BiZPnMBD6kzN7nFnJ7uy2327pDiVE,249
-grpc_requests/aio.py,sha256=zzdETPtIDlc0MucZpWayLP1lxRMEOwxczqGI0zAGKis,25164
-grpc_requests/client.py,sha256=e5R3HujIc_MH5icZwNN6aS7kEUjnHAY-b5udF9lZwVY,23372
-grpc_requests/utils.py,sha256=y5dEtgzagJOpfH49SlUOtw3zJWlXI-XhJQhDBNQEkGA,2593

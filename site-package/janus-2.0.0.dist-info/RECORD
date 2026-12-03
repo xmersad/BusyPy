@@ -1,8 +1,0 @@
-janus-2.0.0.dist-info/METADATA,sha256=RMiO3sTuOZ4rpVRD-Ts9mKLGulpO7Za5KDkeC5SL8Sk,5300
-janus-2.0.0.dist-info/RECORD,,
-janus-2.0.0.dist-info/WHEEL,sha256=mOdXR9C3wMVov7cSY8PY-XCzo3SmmWCHvGQr5csJoao,91
-janus-2.0.0.dist-info/licenses/LICENSE,sha256=ixd8zLbd7BKp_Je9Sefiu82SRkYlYkvYvb-teZrmBuk,11368
-janus-2.0.0.dist-info/top_level.txt,sha256=coVLsjkggsQvOm84e3zGVZaKVDWIeAmfLOG9_lryKBk,6
-janus-2.0.0.dist-info/zip-safe,sha256=AbpHGcgLb-kRsJGnwFEktk7uzpZOCcBY74-YBdrKVGs,1
-janus/__init__.py,sha256=T7zG58WPPJAvFAtNb0Sd9PjlwX3OJ33s5aTVMRRdH6Q,26346
-janus/py.typed,sha256=Ml3HXnuYFoaiowlyfo6IQ_Dmv9gGV8uhQbqwZDzsNE8,13
