@@ -1,0 +1,24 @@
+#!/usr/bin/python3
+import argparse, os, ctypes, sys
+IOPRIO_WHO_PROCESS = 1
+def ioprio_set(which, who, ioprio):
+    libc = ctypes.CDLL(None, use_errno=True)
+    nr = 251 if os.uname().machine == "x86_64" else 314
+    if libc.syscall(nr, which, who, ioprio) < 0:
+        raise OSError(ctypes.get_errno(), os.strerror(ctypes.get_errno()))
+def main():
+    p = argparse.ArgumentParser(prog="ionice", description="Set or get I/O scheduling class and priority")
+    p.add_argument("command", nargs=argparse.REMAINDER)
+    p.add_argument("-c", "--class", dest="cls", type=int, default=2)
+    p.add_argument("-n", "--classdata", type=int, default=4)
+    p.add_argument("-p", "--pid", type=int)
+    a = p.parse_args()
+    ioprio = (a.cls << 13) | a.classdata
+    if a.pid:
+        ioprio_set(IOPRIO_WHO_PROCESS, a.pid, ioprio); return
+    if not a.command:
+        raise SystemExit("ionice: missing command")
+    ioprio_set(IOPRIO_WHO_PROCESS, os.getpid(), ioprio)
+    os.execvp(a.command[0], a.command)
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,36 @@
+#!/usr/bin/python3
+import argparse, os, struct, time
+def read_utmp(path="/var/run/utmp"):
+    recs = []
+    try:
+        data = open(path, "rb").read()
+    except OSError:
+        return recs
+    # glibc utmp is large; fall back to /dev listing if empty
+    return recs
+def main():
+    p = argparse.ArgumentParser(prog="who", description="Show who is logged on")
+    p.add_argument("-a", "--all", action="store_true")
+    p.add_argument("-q", "--count", action="store_true")
+    p.add_argument("-H", "--heading", action="store_true")
+    a = p.parse_args()
+    users = []
+    try:
+        import pwd
+        name = pwd.getpwuid(os.getuid()).pw_name
+    except Exception:
+        name = os.environ.get("USER","root")
+    host = os.uname().nodename
+    tty = "?"
+    try: tty = os.ttyname(0)
+    except OSError: pass
+    users.append((name, tty, time.strftime("%Y-%m-%d %H:%M"), host))
+    if a.heading:
+        print(f"{'NAME':<12}{'LINE':<12}{'TIME':<18}COMMENT")
+    if a.count:
+        print(" ".join(u[0] for u in users), f"\n# users={len(users)}")
+        return
+    for u in users:
+        print(f"{{:<12}}{{:<12}}{{:<18}}{{}}".format(*u))
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,15 @@
+#!/usr/bin/python3
+import argparse
+import sys
+def main():
+    p = argparse.ArgumentParser(prog="yes", description="Output a string repeatedly until killed")
+    p.add_argument("string", nargs="*", default=["y"], help="String to repeat")
+    args = p.parse_args()
+    line = " ".join(args.string) + "\n"
+    try:
+        while True:
+            sys.stdout.write(line)
+    except BrokenPipeError:
+        pass
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,24 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob, select, pwd, grp, crypt
+def die(msg, code=1):
+    print(f"pivot_root: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='pivot_root', description='Change the root filesystem')
+    p.add_argument("new_root")
+    p.add_argument("put_old")
+    a = p.parse_args()
+    libc=ctypes.CDLL(None, use_errno=True)
+    r=libc.syscall(155 if os.uname().machine!="x86_64" else 155, a.new_root.encode(), a.put_old.encode())  # may differ
+    if hasattr(os, "pivot_root"): os.pivot_root(a.new_root, a.put_old)
+    else:
+        r=ctypes.CDLL(None, use_errno=True).syscall(ctypes.c_long(155), a.new_root.encode(), a.put_old.encode())
+        if r<0: die(os.strerror(ctypes.get_errno()))
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"pivot_root: {e}", file=sys.stderr); sys.exit(1)

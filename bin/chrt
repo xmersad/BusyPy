@@ -1,0 +1,31 @@
+#!/usr/bin/python3
+import argparse, os
+POL = {"other":0,"fifo":1,"rr":2,"batch":3,"idle":5,"deadline":6}
+def main():
+    p = argparse.ArgumentParser(prog="chrt", description="Manipulate real-time attributes of a process")
+    p.add_argument("args", nargs="+")
+    p.add_argument("-p", "--pid", action="store_true")
+    p.add_argument("-f", "--fifo", action="store_true")
+    p.add_argument("-r", "--rr", action="store_true")
+    p.add_argument("-o", "--other", action="store_true")
+    p.add_argument("-a", "--all-tasks", action="store_true")
+    args, rest = p.parse_known_args()
+    # chrt [options] prio command  OR chrt -p [prio] pid
+    policy = os.SCHED_RR if args.rr else os.SCHED_FIFO if args.fifo else os.SCHED_OTHER
+    toks = rest + args.args
+    if "-p" in sys.argv or args.pid:
+        if len(toks) == 1:
+            pid = int(toks[0])
+            param = os.sched_getparam(pid)
+            print(f"pid {pid}'s current scheduling policy: {os.sched_getscheduler(pid)}")
+            print(f"pid {pid}'s current scheduling priority: {param.sched_priority}")
+            return
+        prio, pid = int(toks[0]), int(toks[1])
+        os.sched_setscheduler(pid, policy, os.sched_param(prio))
+        return
+    prio = int(toks[0]); cmd = toks[1:]
+    os.sched_setscheduler(0, policy, os.sched_param(prio))
+    os.execvp(cmd[0], cmd)
+import sys
+if __name__ == "__main__":
+    main()

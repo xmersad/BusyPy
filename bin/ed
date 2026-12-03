@@ -1,0 +1,39 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, pwd, grp, stat, json, math
+def main():
+    p = argparse.ArgumentParser(prog='ed', description='Line-oriented text editor')
+    p.add_argument("file", nargs="?")
+
+    a = p.parse_args()
+    path=a.file; lines=open(path).read().splitlines() if path and os.path.exists(path) else []
+    print(sum(len(x)+1 for x in lines) if path else 0)
+    cur=max(len(lines)-1,0)
+    while True:
+        try: cmd=input()
+        except EOFError: break
+        if cmd=="q": break
+        if cmd=="p":
+            print(lines[cur] if lines else ""); continue
+        if cmd=="w" and path:
+            open(path,"w").write("\n".join(lines)+("\n" if lines else "")); print(sum(len(x)+1 for x in lines)); continue
+        if cmd.startswith("w "):
+            path=cmd[2:].strip(); open(path,"w").write("\n".join(lines)+"\n"); continue
+        if cmd=="d" and lines:
+            lines.pop(cur); cur=min(cur,len(lines)-1); continue
+        if cmd.startswith("a"):
+            buf=[]
+            while True:
+                ln=input()
+                if ln==".": break
+                buf.append(ln)
+            lines[cur+1:cur+1]=buf; cur += len(buf); continue
+        if cmd.isdigit():
+            cur=min(int(cmd)-1, len(lines)-1); print(lines[cur] if lines else ""); continue
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)

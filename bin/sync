@@ -1,0 +1,15 @@
+#!/usr/bin/python3
+import argparse, os
+def main():
+    p = argparse.ArgumentParser(prog="sync", description="Synchronize cached writes to persistent storage")
+    p.add_argument("files", nargs="*")
+    p.add_argument("-d", "--data", action="store_true")
+    a = p.parse_args()
+    if not a.files:
+        os.sync(); return
+    for f in a.files:
+        fd = os.open(f, os.O_RDONLY)
+        try: (os.fdatasync if a.data else os.fsync)(fd)
+        finally: os.close(fd)
+if __name__ == "__main__":
+    main()

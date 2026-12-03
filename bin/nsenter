@@ -1,0 +1,35 @@
+#!/usr/bin/python3
+import argparse, os, ctypes, sys
+CLONE = {"mnt": 0x00020000, "uts": 0x04000000, "ipc": 0x08000000, "net": 0x40000000, "pid": 0x20000000, "user": 0x10000000}
+def setns(fd, nstype):
+    libc = ctypes.CDLL(None, use_errno=True)
+    if libc.setns(fd, nstype) != 0:
+        e = ctypes.get_errno()
+        raise OSError(e, os.strerror(e))
+def main():
+    p = argparse.ArgumentParser(prog="nsenter", description="Enter namespaces of another process")
+    p.add_argument("command", nargs=argparse.REMAINDER)
+    p.add_argument("-t", "--target", type=int, required=True)
+    p.add_argument("-m", "--mount", action="store_true")
+    p.add_argument("-u", "--uts", action="store_true")
+    p.add_argument("-i", "--ipc", action="store_true")
+    p.add_argument("-n", "--net", action="store_true")
+    p.add_argument("-p", "--pid", action="store_true")
+    p.add_argument("-U", "--user", action="store_true")
+    p.add_argument("-S", "--setuid", type=int)
+    p.add_argument("-G", "--setgid", type=int)
+    a = p.parse_args()
+    mapping = [("mnt", a.mount), ("uts", a.uts), ("ipc", a.ipc), ("net", a.net), ("pid", a.pid), ("user", a.user)]
+    selected = [ns for ns, on in mapping if on] or list(CLONE)
+    for ns in selected:
+        fd = os.open(f"/proc/{a.target}/ns/{ns}", os.O_RDONLY)
+        try:
+            setns(fd, CLONE[ns])
+        finally:
+            os.close(fd)
+    if a.setgid is not None: os.setgid(a.setgid)
+    if a.setuid is not None: os.setuid(a.setuid)
+    cmd = a.command or [os.environ.get("SHELL","/bin/sh")]
+    os.execvp(cmd[0], cmd)
+if __name__ == "__main__":
+    main()

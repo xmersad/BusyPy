@@ -1,0 +1,32 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, pwd, grp, stat, json, math
+def main():
+    p = argparse.ArgumentParser(prog='insmod', description='Simple program to insert a module')
+    p.add_argument("module")
+    p.add_argument("params", nargs="*")
+
+    a = p.parse_args()
+    data=open(a.module,"rb").read()
+    params=(" "+" ".join(a.params)).encode() if a.params else b""
+    try:
+        open("/proc/sys/kernel/modprobe")
+    except OSError: pass
+    fd=os.open("/proc/modules", os.O_RDONLY)
+    os.close(fd)
+    libc=__import__("ctypes").CDLL(None, use_errno=True)
+    INIT_MODULE=175
+    r=libc.syscall(INIT_MODULE, data, len(data), params)
+    if r!=0:
+        # fallback finit_module
+        f=os.open(a.module, os.O_RDONLY)
+        r=libc.syscall(313, f, params, 0)
+        os.close(f)
+        if r!=0: raise OSError(__import__("ctypes").get_errno(), os.strerror(__import__("ctypes").get_errno()))
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)

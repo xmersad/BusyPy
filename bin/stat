@@ -1,0 +1,42 @@
+#!/usr/bin/python3
+import argparse, os, stat, time, pwd, grp
+def main():
+    p = argparse.ArgumentParser(prog="stat", description="Display file or file system status")
+    p.add_argument("files", nargs="+")
+    p.add_argument("-c", "--format")
+    p.add_argument("-L", "--dereference", action="store_true")
+    p.add_argument("-f", "--file-system", action="store_true")
+    p.add_argument("-t", "--terse", action="store_true")
+    a = p.parse_args()
+    for f in a.files:
+        st = os.stat(f) if a.dereference else os.lstat(f)
+        if a.file_system:
+            vs = os.statvfs(f)
+            print(f"  File: {f}")
+            print(f"    ID: {vs.f_fsid} Namelen: {vs.f_namemax} Type: ?")
+            print(f"Block size: {vs.f_bsize}  Blocks: {vs.f_blocks} Free: {vs.f_bfree}")
+            continue
+        mode = stat.filemode(st.st_mode)
+        try: owner = pwd.getpwuid(st.st_uid).pw_name
+        except KeyError: owner = str(st.st_uid)
+        try: group = grp.getgrgid(st.st_gid).gr_name
+        except KeyError: group = str(st.st_gid)
+        if a.format:
+            fmt = a.format
+            repl = {"%n": f, "%s": str(st.st_size), "%u": str(st.st_uid), "%g": str(st.st_gid),
+                    "%i": str(st.st_ino), "%A": mode, "%h": str(st.st_nlink)}
+            for k,v in repl.items():
+                fmt = fmt.replace(k, v)
+            print(fmt)
+        elif a.terse:
+            print(f, st.st_size, st.st_blocks, oct(st.st_mode), st.st_uid, st.st_gid, st.st_dev, st.st_ino)
+        else:
+            print(f"  File: {f}")
+            print(f"  Size: {st.st_size}\tBlocks: {st.st_blocks}\tIO Block: {st.st_blksize}")
+            print(f"Device: {st.st_dev}\tInode: {st.st_ino}\tLinks: {st.st_nlink}")
+            print(f"Access: ({oct(stat.S_IMODE(st.st_mode))}/{mode})  Uid: ({st.st_uid}/{owner})   Gid: ({st.st_gid}/{group})")
+            print(f"Access: {time.ctime(st.st_atime)}")
+            print(f"Modify: {time.ctime(st.st_mtime)}")
+            print(f"Change: {time.ctime(st.st_ctime)}")
+if __name__ == "__main__":
+    main()

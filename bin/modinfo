@@ -1,0 +1,33 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, pwd, grp, stat, json, math
+def main():
+    p = argparse.ArgumentParser(prog='modinfo', description='Show information about a Linux Kernel module')
+    p.add_argument("module")
+    p.add_argument("-F", "--field")
+    p.add_argument("-n", "--filename", action="store_true")
+
+    a = p.parse_args()
+    path=a.module
+    if not os.path.exists(path):
+        rel=os.uname().release
+        for root, dirs, files in os.walk(f"/lib/modules/{rel}"):
+            for f in files:
+                if f.startswith(a.module+"."): path=os.path.join(root,f); break
+    if a.filename: print(path); return
+    data=open(path,"rb").read() if os.path.exists(path) else b""
+    for key in [b"vermagic=", b"author=", b"description=", b"license=", b"depends="]:
+        idx=data.find(key)
+        if idx>=0:
+            end=data.find(b"\0", idx)
+            val=data[idx:end].decode(errors="replace")
+            k,v=val.split("=",1)
+            if a.field and a.field!=k: continue
+            print(f"{k}: {v}")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)

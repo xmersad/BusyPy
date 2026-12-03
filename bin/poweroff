@@ -1,0 +1,32 @@
+#!/usr/bin/python3
+import argparse, os, ctypes, sys, time, signal
+LINUX_REBOOT_MAGIC1 = 0xfee1dead
+LINUX_REBOOT_MAGIC2 = 672274793
+CMD = 1126301404
+def main():
+    p = argparse.ArgumentParser(prog="poweroff", description="Halt, power-off or reboot the machine")
+    p.add_argument("-f", "--force", action="store_true")
+    p.add_argument("-w", "--wtmp-only", action="store_true")
+    p.add_argument("-d", "--no-wtmp", action="store_true")
+    p.add_argument("-n", "--no-sync", action="store_true")
+    p.add_argument("-p", "--poweroff", action="store_true")
+    a = p.parse_args()
+    if a.wtmp_only:
+        return
+    if not a.no_sync:
+        os.sync()
+    if not a.force:
+        try:
+            with open("/proc/sysrq-trigger","w") as fh:
+                fh.write({"reboot":"b","halt":"o","poweroff":"o"}.get("poweroff","b"))
+            return
+        except OSError:
+            pass
+    libc = ctypes.CDLL(None, use_errno=True)
+    cmd = 0x4321fedc if (a.poweroff or "poweroff"=="poweroff") else CMD
+    r = libc.reboot(ctypes.c_int(LINUX_REBOOT_MAGIC1), ctypes.c_int(LINUX_REBOOT_MAGIC2), ctypes.c_int(cmd), None)
+    if r != 0:
+        print("poweroff:", os.strerror(ctypes.get_errno()), file=sys.stderr)
+        raise SystemExit(1)
+if __name__ == "__main__":
+    main()

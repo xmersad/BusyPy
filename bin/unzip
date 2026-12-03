@@ -1,0 +1,23 @@
+#!/usr/bin/python3
+import argparse, zipfile, os
+def main():
+    p = argparse.ArgumentParser(prog="unzip", description="Extract zip archives")
+    p.add_argument("archive")
+    p.add_argument("files", nargs="*")
+    p.add_argument("-l", "--list", action="store_true")
+    p.add_argument("-d", "--directory", default=".")
+    p.add_argument("-o", "--overwrite", action="store_true")
+    p.add_argument("-p", action="store_true", help="Extract to stdout")
+    a = p.parse_args()
+    with zipfile.ZipFile(a.archive) as zf:
+        names = a.files or zf.namelist()
+        if a.list:
+            zf.printdir(); return
+        if a.p:
+            for n in names:
+                sys_stdout = __import__("sys").stdout.buffer
+                sys_stdout.write(zf.read(n))
+            return
+        zf.extractall(a.directory, members=names)
+if __name__ == "__main__":
+    main()

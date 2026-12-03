@@ -1,0 +1,17 @@
+#!/usr/bin/python3
+import argparse
+import os
+import sys
+
+def main():
+    p = argparse.ArgumentParser(prog="unlink", description="Call the unlink function to remove a file")
+    p.add_argument("file")
+    args = p.parse_args()
+    try:
+        os.unlink(args.file)
+    except OSError as e:
+        print(f"unlink: {e}", file=sys.stderr)
+        raise SystemExit(1)
+
+if __name__ == "__main__":
+    main()

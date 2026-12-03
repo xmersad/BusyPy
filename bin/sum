@@ -1,0 +1,23 @@
+#!/usr/bin/python3
+import argparse, sys
+def bsd(data):
+    s = 0
+    for b in data:
+        s = ((s >> 1) + ((s & 1) << 15) + b) & 0xffff
+    return s, (len(data) + 1023) // 1024
+def sysv(data):
+    s = sum(data) & 0xffffffff
+    r = (s & 0xffff) + (s >> 16)
+    return (r & 0xffff) + (r >> 16), (len(data) + 511) // 512
+def main():
+    p = argparse.ArgumentParser(prog="sum", description="Checksum and count the blocks in a file")
+    p.add_argument("files", nargs="*")
+    p.add_argument("-r", action="store_true", help="BSD algorithm")
+    p.add_argument("-s", "--sysv", action="store_true")
+    a = p.parse_args()
+    for f in a.files or ["-"]:
+        data = sys.stdin.buffer.read() if f == "-" else open(f, "rb").read()
+        checksum, blocks = sysv(data) if a.sysv else bsd(data)
+        print(f"{checksum} {blocks}" + ("" if f == "-" else f" {f}"))
+if __name__ == "__main__":
+    main()

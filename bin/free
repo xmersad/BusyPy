@@ -1,0 +1,39 @@
+#!/usr/bin/python3
+import argparse
+def human(n):
+    for u in ["B","K","M","G","T"]:
+        if n < 1024: return f"{n:.0f}{u}"
+        n /= 1024
+    return f"{n:.0f}P"
+def main():
+    p = argparse.ArgumentParser(prog="free", description="Display amount of free and used memory")
+    p.add_argument("-b", "--bytes", action="store_true")
+    p.add_argument("-k", "--kilo", action="store_true")
+    p.add_argument("-m", "--mega", action="store_true")
+    p.add_argument("-g", "--giga", action="store_true")
+    p.add_argument("-h", "--human", action="store_true")
+    p.add_argument("-s", "--seconds", type=float)
+    p.add_argument("-t", "--total", action="store_true")
+    a = p.parse_args()
+    info = {}
+    for line in open("/proc/meminfo"):
+        k, v, *_ = line.replace(":", " ").split()
+        info[k] = int(v) * 1024
+    unit = 1 if a.bytes else 1024**3 if a.giga else 1024**2 if a.mega else 1024
+    def fmt(n):
+        return human(n) if a.human else str(n // unit)
+    mem_total = info.get("MemTotal", 0)
+    mem_free = info.get("MemFree", 0)
+    buffers = info.get("Buffers", 0)
+    cached = info.get("Cached", 0) + info.get("SReclaimable", 0)
+    used = mem_total - mem_free - buffers - cached
+    shared = info.get("Shmem", 0)
+    avail = info.get("MemAvailable", mem_free)
+    swap_t, swap_f = info.get("SwapTotal", 0), info.get("SwapFree", 0)
+    print(f"{'':8}{'total':>10}{'used':>10}{'free':>10}{'shared':>10}{'buff/cache':>12}{'available':>12}")
+    print(f"{'Mem:':8}{fmt(mem_total):>10}{fmt(used):>10}{fmt(mem_free):>10}{fmt(shared):>10}{fmt(buffers+cached):>12}{fmt(avail):>12}")
+    print(f"{'Swap:':8}{fmt(swap_t):>10}{fmt(swap_t-swap_f):>10}{fmt(swap_f):>10}")
+    if a.total:
+        print(f"{'Total:':8}{fmt(mem_total+swap_t):>10}{fmt(used+swap_t-swap_f):>10}{fmt(mem_free+swap_f):>10}")
+if __name__ == "__main__":
+    main()

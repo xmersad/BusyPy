@@ -1,0 +1,31 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob, select, pwd, grp, crypt
+def die(msg, code=1):
+    print(f"telnet: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='telnet', description='User interface to TELNET')
+    p.add_argument("host")
+    p.add_argument("port", nargs="?", type=int, default=23)
+    a = p.parse_args()
+    s=socket.create_connection((a.host, a.port))
+    try:
+        while True:
+            r,_,_=select.select([s, sys.stdin],[],[])
+            if s in r:
+                data=s.recv(4096)
+                if not data: break
+                sys.stdout.buffer.write(data); sys.stdout.buffer.flush()
+            if sys.stdin in r:
+                data=sys.stdin.buffer.read1(1024)
+                if not data: break
+                s.sendall(data)
+    finally: s.close()
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"telnet: {e}", file=sys.stderr); sys.exit(1)

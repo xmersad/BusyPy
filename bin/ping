@@ -1,0 +1,55 @@
+#!/usr/bin/python3
+import argparse, os, socket, struct, time, sys, select
+def checksum(data):
+    if len(data) % 2: data += b"\0"
+    s = sum(struct.unpack("!%dH" % (len(data)//2), data))
+    s = (s >> 16) + (s & 0xffff)
+    s += s >> 16
+    return (~s) & 0xffff
+def main():
+    p = argparse.ArgumentParser(prog="ping", description="Send ICMP ECHO_REQUEST to network hosts")
+    p.add_argument("host")
+    p.add_argument("-c", "--count", type=int)
+    p.add_argument("-s", "--size", type=int, default=56)
+    p.add_argument("-W", "--timeout", type=float, default=1)
+    p.add_argument("-i", "--interval", type=float, default=1)
+    p.add_argument("-q", "--quiet", action="store_true")
+    a = p.parse_args()
+    dest = socket.gethostbyname(a.host)
+    ident = os.getpid() & 0xffff
+    sent = recv = 0
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_ICMP)
+    except PermissionError:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_ICMP)
+    seq = 0
+    print(f"PING {a.host} ({dest}) {a.size} data bytes")
+    try:
+        while a.count is None or sent < a.count:
+            seq += 1
+            header = struct.pack("!BBHHH", 8, 0, 0, ident, seq)
+            payload = struct.pack("d", time.time()) + b"Q" * (a.size - 8)
+            pkt = header + payload
+            ck = checksum(pkt)
+            pkt = struct.pack("!BBHHH", 8, 0, ck, ident, seq) + payload
+            t0 = time.time()
+            sock.sendto(pkt, (dest, 0)); sent += 1
+            sock.settimeout(a.timeout)
+            try:
+                data, addr = sock.recvfrom(1024)
+                dt = (time.time()-t0)*1000
+                recv += 1
+                if not a.quiet:
+                    print(f"{len(data)} bytes from {addr[0]}: seq={seq} time={dt:.2f} ms")
+            except socket.timeout:
+                if not a.quiet:
+                    print("Request timeout")
+            time.sleep(a.interval)
+    except KeyboardInterrupt:
+        print()
+    print(f"--- {a.host} ping statistics ---")
+    loss = 100.0*(sent-recv)/sent if sent else 0
+    print(f"{sent} packets transmitted, {recv} received, {loss:.0f}% packet loss")
+    raise SystemExit(0 if recv else 1)
+if __name__ == "__main__":
+    main()

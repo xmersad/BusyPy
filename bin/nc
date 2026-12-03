@@ -1,0 +1,62 @@
+#!/usr/bin/python3
+import argparse, socket, sys, select, os
+def main():
+    p = argparse.ArgumentParser(prog="nc", description="Arbitrary TCP and UDP connections and listens")
+    p.add_argument("host", nargs="?")
+    p.add_argument("port", nargs="?", type=int)
+    p.add_argument("-l", "--listen", action="store_true")
+    p.add_argument("-u", "--udp", action="store_true")
+    p.add_argument("-p", "--local-port", type=int)
+    p.add_argument("-v", "--verbose", action="store_true")
+    p.add_argument("-w", "--wait", type=float, default=None)
+    p.add_argument("-e", "--exec")
+    p.add_argument("-k", "--keep-open", action="store_true")
+    a = p.parse_args()
+    proto = socket.SOCK_DGRAM if a.udp else socket.SOCK_STREAM
+    if a.listen:
+        port = a.local_port or a.port
+        if port is None:
+            raise SystemExit("nc: no port")
+        srv = socket.socket(socket.AF_INET, proto)
+        srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        srv.bind(("0.0.0.0", port))
+        if a.udp:
+            data, addr = srv.recvfrom(65535)
+            sys.stdout.buffer.write(data)
+            return
+        srv.listen(1)
+        conn, addr = srv.accept()
+        if a.verbose: print("connect from", addr, file=sys.stderr)
+        if a.exec:
+            pid = os.fork()
+            if pid == 0:
+                os.dup2(conn.fileno(), 0); os.dup2(conn.fileno(), 1); os.dup2(conn.fileno(), 2)
+                os.execvp(a.exec, [a.exec])
+            os.waitpid(pid, 0); return
+        while True:
+            r,_,_ = select.select([conn, sys.stdin], [], [])
+            if conn in r:
+                data = conn.recv(4096)
+                if not data: break
+                sys.stdout.buffer.write(data); sys.stdout.buffer.flush()
+            if sys.stdin in r:
+                data = sys.stdin.buffer.read1(4096)
+                if not data: break
+                conn.sendall(data)
+        return
+    if not a.host or not a.port:
+        raise SystemExit("nc: host and port required")
+    sock = socket.create_connection((a.host, a.port), timeout=a.wait)
+    if a.verbose: print("connected", file=sys.stderr)
+    while True:
+        r,_,_ = select.select([sock, sys.stdin], [], [])
+        if sock in r:
+            data = sock.recv(4096)
+            if not data: break
+            sys.stdout.buffer.write(data); sys.stdout.buffer.flush()
+        if sys.stdin in r:
+            data = sys.stdin.buffer.read1(4096)
+            if not data: break
+            sock.sendall(data)
+if __name__ == "__main__":
+    main()

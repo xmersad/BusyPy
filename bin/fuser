@@ -1,0 +1,43 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, pwd, grp, stat, json, math
+def main():
+    p = argparse.ArgumentParser(prog='fuser', description='Identify processes using files or sockets')
+    p.add_argument("files", nargs="+")
+    p.add_argument("-k", "--kill", action="store_true")
+    p.add_argument("-m", "--mount", action="store_true")
+    p.add_argument("-v", "--verbose", action="store_true")
+    p.add_argument("-s", "--silent", action="store_true")
+
+    a = p.parse_args()
+    found=False
+    for path in a.files:
+        try: st=os.stat(path)
+        except OSError as e: print(e, file=sys.stderr); continue
+        pids=[]
+        for pid in os.listdir("/proc"):
+            if not pid.isdigit(): continue
+            fd_dir=f"/proc/{pid}/fd"
+            try: fds=os.listdir(fd_dir)
+            except OSError: continue
+            for fd in fds:
+                try:
+                    tgt=os.readlink(os.path.join(fd_dir,fd))
+                    if os.path.samefile(path, tgt) if os.path.exists(tgt) else tgt==path:
+                        pids.append(pid); break
+                except OSError: pass
+        if pids:
+            found=True
+            if not a.silent: print(path+":", " ".join(pids))
+            if a.kill:
+                for pid in pids:
+                    try: os.kill(int(pid), signal.SIGKILL)
+                    except OSError: pass
+    sys.exit(0 if found else 1)
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)

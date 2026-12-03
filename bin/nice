@@ -1,0 +1,13 @@
+#!/usr/bin/python3
+import argparse, os, sys
+def main():
+    p = argparse.ArgumentParser(prog="nice", description="Run a program with modified niceness")
+    p.add_argument("command", nargs=argparse.REMAINDER)
+    p.add_argument("-n", "--adjustment", type=int, default=10)
+    a = p.parse_args()
+    if not a.command:
+        print(os.nice(0)); return
+    os.nice(a.adjustment)
+    os.execvp(a.command[0], a.command)
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,28 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob, select, pwd, grp, crypt
+def die(msg, code=1):
+    print(f"httpd: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='httpd', description='BusyPy HTTP server')
+    p.add_argument("-p", "--port", type=int, default=80)
+    p.add_argument("-h", dest="home", default=".")
+    p.add_argument("-u")
+    p.add_argument("-v", action="store_true")
+    p.add_argument("-c")
+    p.add_argument("-i", action="store_true")
+    p.add_argument("-f", action="store_true")
+    a = p.parse_args()
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    os.chdir(a.home)
+    httpd=ThreadingHTTPServer(("0.0.0.0", a.port), SimpleHTTPRequestHandler)
+    print(f"httpd listening on {a.port} serving {os.getcwd()}", file=sys.stderr)
+    httpd.serve_forever()
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"httpd: {e}", file=sys.stderr); sys.exit(1)

@@ -1,0 +1,27 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, pwd, grp, stat, json, math
+def main():
+    p = argparse.ArgumentParser(prog='pmap', description='Report memory map of a process')
+    p.add_argument("pid", type=int)
+    p.add_argument("-x", "--extended", action="store_true")
+
+    a = p.parse_args()
+    path=f"/proc/{a.pid}/maps"
+    total=0
+    print(f"{a.pid}:")
+    for line in open(path):
+        parts=line.split()
+        rng=parts[0]; perms=parts[1]; name=parts[-1] if len(parts)>5 else ""
+        start,end=[int(x,16) for x in rng.split("-")]
+        size=(end-start)//1024
+        total+=size
+        print(f"{start:016x} {size:7d}K {perms} {name}")
+    print(f" total {total}K")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)

@@ -1,0 +1,36 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, pwd, grp, stat, json, math
+def main():
+    p = argparse.ArgumentParser(prog='bc', description='Arbitrary-precision calculator (Python subset)')
+    p.add_argument("file", nargs="*")
+    p.add_argument("-l", "--mathlib", action="store_true")
+    p.add_argument("-q", "--quiet", action="store_true")
+
+    a = p.parse_args()
+    import math as _m
+    ns = {k: getattr(_m,k) for k in dir(_m) if not k.startswith("_")} if a.mathlib else {}
+    ns.update({"scale": 0})
+    def run(src):
+        for line in src.splitlines():
+            line=line.strip()
+            if not line or line.startswith("#"): continue
+            line=line.replace("^","**")
+            try: print(eval(line, {"__builtins__": {}}, ns))
+            except SyntaxError:
+                exec(line, {"__builtins__": {}}, ns)
+    if a.file:
+        for f in a.file: run(open(f).read())
+    else:
+        if not a.quiet: print("bc (BusyPy)")
+        while True:
+            try: line=input()
+            except EOFError: break
+            run(line)
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)

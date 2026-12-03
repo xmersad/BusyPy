@@ -1,0 +1,37 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob
+def die(msg, code=1):
+    print(f"mkswap: {msg}", file=sys.stderr)
+    sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='mkswap', description='Set up a Linux swap area')
+    p.add_argument("device")
+    p.add_argument("-L", "--label")
+    p.add_argument("-U", "--uuid")
+    p.add_argument("-f", "--force", action="store_true")
+    a = p.parse_args()
+    import uuid as uuidlib
+    fd=os.open(a.device, os.O_RDWR)
+    size=os.lseek(fd,0,os.SEEK_END)
+    pagesize=os.sysconf("SC_PAGE_SIZE")
+    nwords=size//pagesize-1
+    hdr=bytearray(pagesize)
+    struct.pack_into("<I", hdr, 0x400, nwords)  # last page indicator-ish
+    hdr[4096-10:4096]=b"SWAPSPACE2" if pagesize>=4096 else bytearray(b"SWAPSPACE2")
+    # write signature at end of first page
+    hdr[pagesize-10:pagesize]=b"SWAPSPACE2"
+    u=(a.uuid or str(uuidlib.uuid4())).replace("-","")
+    try: hdr[1036:1052]=bytes.fromhex(u)
+    except Exception: pass
+    os.lseek(fd,0,os.SEEK_SET); os.write(fd, hdr); os.close(fd)
+    print(f"Setting up swapspace version 1, size = {size} bytes")
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except OSError as e:
+        print(f"mkswap: {e}", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        sys.exit(130)

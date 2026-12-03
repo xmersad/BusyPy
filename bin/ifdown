@@ -1,0 +1,19 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob, select, pwd, grp, crypt
+def die(msg, code=1):
+    print(f"ifdown: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='ifdown', description='Take a network interface down')
+    p.add_argument("iface")
+    p.add_argument("-a", action="store_true")
+    a = p.parse_args()
+    os.system(f"ip link set {a.iface} down")
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"ifdown: {e}", file=sys.stderr); sys.exit(1)

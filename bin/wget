@@ -1,0 +1,31 @@
+#!/usr/bin/python3
+import argparse, os, sys, urllib.request
+def main():
+    p = argparse.ArgumentParser(prog="wget", description="Retrieve files via HTTP or FTP")
+    p.add_argument("url")
+    p.add_argument("-O", "--output-document")
+    p.add_argument("-q", "--quiet", action="store_true")
+    p.add_argument("-P", "--directory-prefix")
+    p.add_argument("-c", "--continue", dest="cont", action="store_true")
+    p.add_argument("--timeout", type=float, default=30)
+    p.add_argument("-U", "--user-agent", default="BusyPy-wget/1.0")
+    a = p.parse_args()
+    dest = a.output_document
+    if not dest:
+        dest = os.path.basename(a.url.split("?")[0]) or "index.html"
+        if a.directory_prefix:
+            os.makedirs(a.directory_prefix, exist_ok=True)
+            dest = os.path.join(a.directory_prefix, dest)
+    req = urllib.request.Request(a.url, headers={"User-Agent": a.user_agent})
+    with urllib.request.urlopen(req, timeout=a.timeout) as resp:
+        data = resp.read()
+        if dest == "-":
+            sys.stdout.buffer.write(data)
+        else:
+            mode = "ab" if a.cont else "wb"
+            with open(dest, mode) as fh:
+                fh.write(data)
+            if not a.quiet:
+                print(f"saved {len(data)} bytes to {dest}")
+if __name__ == "__main__":
+    main()

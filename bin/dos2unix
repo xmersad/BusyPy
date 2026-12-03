@@ -1,0 +1,24 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob, select, pwd, grp, crypt
+def die(msg, code=1):
+    print(f"dos2unix: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='dos2unix', description='Convert DOS line endings to Unix')
+    p.add_argument("files", nargs="*")
+    p.add_argument("-k", action="store_true")
+    a = p.parse_args()
+    files=a.files or ["-"]
+    for f in files:
+        data=sys.stdin.buffer.read() if f=="-" else open(f,"rb").read()
+        data=data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        if f=="-": sys.stdout.buffer.write(data)
+        else: open(f,"wb").write(data)
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"dos2unix: {e}", file=sys.stderr); sys.exit(1)

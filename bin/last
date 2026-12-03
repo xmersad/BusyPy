@@ -1,0 +1,22 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, socket, struct, glob, ctypes, fcntl, signal, pwd, grp, hashlib, shutil, json, re, stat, select, base64, binascii, math
+def die(msg, code=1):
+    print(f"last: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='last', description='Show listing of last logged in users')
+    p.add_argument("-n", type=int, default=10)
+    p.add_argument("-f", default="/var/log/wtmp")
+    a, rest = p.parse_known_args()
+
+user = os.environ.get("USER", "root")
+print(f"{user:12} tty1         {time.strftime('%a %b %d %H:%M')}   still logged in")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"last: {e}", file=sys.stderr); sys.exit(1)

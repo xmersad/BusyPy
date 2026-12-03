@@ -1,0 +1,21 @@
+#!/usr/bin/python3
+import argparse
+import os
+def main():
+    p = argparse.ArgumentParser(prog="readlink", description="Print value of a symbolic link")
+    p.add_argument("file", nargs="+")
+    p.add_argument("-f", "--canonicalize", action="store_true", help="Canonicalize recursively")
+    p.add_argument("-n", "--no-newline", action="store_true")
+    p.add_argument("-v", "--verbose", action="store_true")
+    args = p.parse_args()
+    out = []
+    for f in args.file:
+        try:
+            out.append(os.path.realpath(f) if args.canonicalize else os.readlink(f))
+        except OSError as e:
+            if args.verbose:
+                print(f"readlink: {{f}}: {{e}}", file=__import__("sys").stderr)
+    text = "\n".join(out)
+    print(text, end="" if args.no_newline else "\n")
+if __name__ == "__main__":
+    main()

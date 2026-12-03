@@ -1,0 +1,36 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, pwd, grp, stat, json, math
+def main():
+    p = argparse.ArgumentParser(prog='modprobe', description='Add and remove modules from the Linux Kernel')
+    p.add_argument("module")
+    p.add_argument("params", nargs="*")
+    p.add_argument("-r", "--remove", action="store_true")
+    p.add_argument("-n", "--dry-run", action="store_true")
+    p.add_argument("-v", "--verbose", action="store_true")
+    p.add_argument("-q", "--quiet", action="store_true")
+
+    a = p.parse_args()
+    if a.remove:
+        os.execv("/bin/rmmod", ["rmmod", a.module])
+    bases=["/lib/modules/"+os.uname().release, "/lib/modules"]
+    found=None
+    for b in bases:
+        for root, dirs, files in os.walk(b) if os.path.isdir(b) else []:
+            for f in files:
+                if f.startswith(a.module+".") or f==a.module+".ko" or f==a.module+".ko.gz":
+                    found=os.path.join(root,f); break
+            if found: break
+        if found: break
+    if not found:
+        print(f"modprobe: module {a.module} not found", file=sys.stderr); sys.exit(1)
+    if a.verbose: print("insmod", found)
+    if a.dry_run: return
+    os.execv("/bin/insmod", ["insmod", found]+a.params)
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)

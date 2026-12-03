@@ -1,0 +1,18 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, pwd, grp, stat, json, math
+def main():
+    p = argparse.ArgumentParser(prog='lsmod', description='Show the status of modules in the Linux Kernel')
+
+    a = p.parse_args()
+    print(f"{'Module':<24}{'Size':>8}  Used by")
+    for line in open("/proc/modules"):
+        parts=line.split()
+        print(f"{parts[0]:<24}{parts[1]:>8}  {parts[2]} {parts[3] if len(parts)>3 else ''}")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)

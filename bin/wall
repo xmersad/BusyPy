@@ -1,0 +1,31 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, socket, struct, glob, ctypes, fcntl, signal, pwd, grp, hashlib, shutil, json, re, stat, select, base64, binascii, math
+def die(msg, code=1):
+    print(f"wall: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='wall', description='Write a message to all users')
+    p.add_argument("message", nargs="*")
+    p.add_argument("-t", "--timeout", type=int)
+    a, rest = p.parse_known_args()
+
+msg = " ".join(a.message) if a.message else sys.stdin.read()
+text = f"\nBroadcast message from {os.environ.get('USER','?')}:\n{msg}\n"
+sent = 0
+for pat in ("/dev/pts/*", "/dev/tty[0-9]*"):
+    for dev in glob.glob(pat):
+        try:
+            open(dev, "w").write(text); sent += 1
+        except OSError:
+            pass
+if not sent:
+    print(text, end="")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"wall: {e}", file=sys.stderr); sys.exit(1)

@@ -1,0 +1,14 @@
+#!/usr/bin/python3
+import argparse, os, sys
+def main():
+    p = argparse.ArgumentParser(prog="fsync", description="Synchronize a file's in-core state with storage")
+    p.add_argument("file")
+    p.add_argument("-d", action="store_true", help="fdatasync")
+    a = p.parse_args()
+    fd = os.open(a.file, os.O_RDONLY)
+    try:
+        (os.fdatasync if a.d else os.fsync)(fd)
+    finally:
+        os.close(fd)
+if __name__ == "__main__":
+    main()

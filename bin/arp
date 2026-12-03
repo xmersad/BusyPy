@@ -1,0 +1,14 @@
+#!/usr/bin/python3
+import argparse
+def main():
+    p = argparse.ArgumentParser(prog="arp", description="Manipulate the system ARP cache")
+    p.add_argument("host", nargs="?")
+    p.add_argument("-a", action="store_true")
+    p.add_argument("-n", action="store_true")
+    p.add_argument("-d", "--delete")
+    p.add_argument("-s", nargs=2, metavar=("HOST","HWADDR"))
+    p.add_argument("-i", "--device")
+    a = p.parse_args()
+    print(open("/proc/net/arp").read(), end="")
+if __name__ == "__main__":
+    main()

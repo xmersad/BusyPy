@@ -1,0 +1,20 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob, select, pwd, grp, crypt
+def die(msg, code=1):
+    print(f"run-init: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='run-init', description='Free initramfs and switch to another root fs')
+    p.add_argument("newroot")
+    p.add_argument("init")
+    p.add_argument("args", nargs=argparse.REMAINDER)
+    a = p.parse_args()
+    os.execv("/bin/switch_root", ["switch_root", a.newroot, a.init]+a.args)
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"run-init: {e}", file=sys.stderr); sys.exit(1)

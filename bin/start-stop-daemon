@@ -1,0 +1,55 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob, select, pwd, grp, crypt
+def die(msg, code=1):
+    print(f"start-stop-daemon: {msg}", file=sys.stderr); sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='start-stop-daemon', description='Start and stop system daemon programs')
+    p.add_argument("rest", nargs=argparse.REMAINDER)
+    p.add_argument("-S", "--start", action="store_true")
+    p.add_argument("-K", "--stop", action="store_true")
+    p.add_argument("-x", "--exec")
+    p.add_argument("-p", "--pidfile")
+    p.add_argument("-b", "--background", action="store_true")
+    p.add_argument("-m", "--make-pidfile", action="store_true")
+    p.add_argument("-n", "--name")
+    p.add_argument("-s", "--signal", default="TERM")
+    p.add_argument("--", dest="cmd", nargs=argparse.REMAINDER)
+    a = p.parse_args()
+    args=a.rest; start=a.start; stop=a.stop; exe=a.exec; pidfile=a.pidfile
+    cmd=[]
+    i=0
+    while i<len(args):
+        t=args[i]
+        if t in ("-S","--start"): start=True
+        elif t in ("-K","--stop"): stop=True
+        elif t in ("-x","--exec"): i+=1; exe=args[i]
+        elif t in ("-p","--pidfile"): i+=1; pidfile=args[i]
+        elif t in ("-n","--name"): i+=1; a.name=args[i]
+        elif t in ("-b","--background"): a.background=True
+        elif t in ("-m","--make-pidfile"): a.make_pidfile=True
+        elif t=="--": cmd=args[i+1:]; break
+        else: cmd.append(t)
+        i+=1
+    if stop:
+        pid=None
+        if pidfile and os.path.exists(pidfile): pid=int(open(pidfile).read().split()[0])
+        if pid: os.kill(pid, signal.SIGTERM)
+        return
+    if not exe and cmd: exe=cmd[0]
+    if not exe: die("nothing to start")
+    if a.background:
+        if os.fork(): sys.exit(0)
+        os.setsid()
+        if os.fork(): sys.exit(0)
+    if a.make_pidfile and pidfile:
+        open(pidfile,"w").write(str(os.getpid())+"\n")
+    os.execvp(exe, cmd or [exe])
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except OSError as e:
+        print(f"start-stop-daemon: {e}", file=sys.stderr); sys.exit(1)

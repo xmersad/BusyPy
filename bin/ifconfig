@@ -1,0 +1,79 @@
+#!/usr/bin/python3
+import argparse, os, socket, fcntl, struct, ctypes, sys
+SIOCGIFADDR = 0x8915
+SIOCGIFNETMASK = 0x891b
+SIOCGIFHWADDR = 0x8927
+SIOCGIFFLAGS = 0x8913
+SIOCSIFFLAGS = 0x8914
+SIOCSIFADDR = 0x8916
+def ifnames():
+    names = []
+    try:
+        for n in os.listdir("/sys/class/net"):
+            names.append(n)
+    except OSError:
+        pass
+    return names
+def ioctl_str(ifname, req):
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    buf = struct.pack("256s", ifname.encode()[:15])
+    try:
+        res = fcntl.ioctl(sock.fileno(), req, buf)
+        return res
+    except OSError:
+        return None
+    finally:
+        sock.close()
+def main():
+    p = argparse.ArgumentParser(prog="ifconfig", description="Configure a network interface")
+    p.add_argument("iface", nargs="?")
+    p.add_argument("args", nargs="*")
+    p.add_argument("-a", action="store_true")
+    p.add_argument("-s", action="store_true")
+    a = p.parse_args()
+    if not a.iface or a.a:
+        for n in ifnames():
+            print(n)
+            try:
+                print("  ", open(f"/sys/class/net/{n}/address").read().strip())
+                print("  mtu", open(f"/sys/class/net/{n}/mtu").read().strip(),
+                      "state", open(f"/sys/class/net/{n}/operstate").read().strip())
+            except OSError:
+                pass
+        if not a.iface: return
+    iface = a.iface
+    args = a.args
+    if not args:
+        print(iface)
+        try:
+            print("  ether", open(f"/sys/class/net/{iface}/address").read().strip())
+            print("  mtu", open(f"/sys/class/net/{iface}/mtu").read().strip())
+        except OSError as e:
+            print(e, file=sys.stderr)
+        return
+    i = 0
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    while i < len(args):
+        op = args[i]
+        if op in ("up","down"):
+            buf = struct.pack("16sH", iface.encode()[:15], 0)
+            buf = fcntl.ioctl(sock, SIOCGIFFLAGS, buf)
+            name, flags = struct.unpack("16sH", buf[:18])
+            flags = flags | 1 if op=="up" else flags & ~1
+            buf = struct.pack("16sH", iface.encode()[:15], flags)
+            fcntl.ioctl(sock, SIOCSIFFLAGS, buf)
+            i += 1
+        elif op == "mtu":
+            open(f"/sys/class/net/{iface}/mtu","w").write(args[i+1]); i += 2
+        elif op in ("inet","addr"):
+            addr = args[i+1] if op=="inet" else args[i+1]
+            packed = struct.pack("16sH2s4s8s", iface.encode()[:15], socket.AF_INET, b"\0"*2, socket.inet_aton(addr), b"\0"*8)
+            fcntl.ioctl(sock, SIOCSIFADDR, packed); i += 2
+        else:
+            # treat as address
+            packed = struct.pack("16sH2s4s8s", iface.encode()[:15], socket.AF_INET, b"\0"*2, socket.inet_aton(op), b"\0"*8)
+            try: fcntl.ioctl(sock, SIOCSIFADDR, packed)
+            except OSError as e: print(e, file=sys.stderr)
+            i += 1
+if __name__ == "__main__":
+    main()

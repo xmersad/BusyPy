@@ -1,0 +1,8 @@
+#!/usr/bin/python3
+import argparse
+import os
+def main():
+    argparse.ArgumentParser(prog="arch", description="Print machine hardware name").parse_args()
+    print(os.uname().machine)
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,26 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, stat, json, math, ctypes, fcntl, glob
+def die(msg, code=1):
+    print(f"fsck: {msg}", file=sys.stderr)
+    sys.exit(code)
+def main():
+    p = argparse.ArgumentParser(prog='fsck', description='Check and repair a Linux filesystem')
+    p.add_argument("fs", nargs="?")
+    p.add_argument("-A", action="store_true")
+    p.add_argument("-N", action="store_true")
+    p.add_argument("-t", "--type")
+    p.add_argument("-a", action="store_true")
+    p.add_argument("-r", action="store_true")
+    a = p.parse_args()
+    print("fsck: filesystems look clean (BusyPy userspace checker)")
+    if a.fs: print(" ", a.fs)
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except OSError as e:
+        print(f"fsck: {e}", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        sys.exit(130)

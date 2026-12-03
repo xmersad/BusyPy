@@ -1,0 +1,30 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, pwd, grp, stat, json, math
+def main():
+    p = argparse.ArgumentParser(prog='lsof', description='List open files')
+    p.add_argument("-p", "--pid", type=int)
+    p.add_argument("-i", action="store_true")
+    p.add_argument("names", nargs="*")
+
+    a = p.parse_args()
+    print(f"{'COMMAND':<16}{'PID':>6} {'FD':<6}NAME")
+    pids=[str(a.pid)] if a.pid else [d for d in os.listdir("/proc") if d.isdigit()]
+    for pid in pids:
+        try: comm=open(f"/proc/{pid}/comm").read().strip()
+        except OSError: continue
+        fd_dir=f"/proc/{pid}/fd"
+        try: fds=os.listdir(fd_dir)
+        except OSError: continue
+        for fd in fds:
+            try: name=os.readlink(os.path.join(fd_dir, fd))
+            except OSError: continue
+            if a.names and not any(n in name for n in a.names): continue
+            print(f"{comm:<16}{pid:>6} {fd:<6}{name}")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)

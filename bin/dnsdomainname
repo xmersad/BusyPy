@@ -1,0 +1,10 @@
+#!/usr/bin/python3
+import argparse
+import socket
+def main():
+    argparse.ArgumentParser(prog="dnsdomainname", description="Show the DNS domain name").parse_args()
+    fqdn = socket.getfqdn()
+    parts = fqdn.split(".", 1)
+    print(parts[1] if len(parts) == 2 else "")
+if __name__ == "__main__":
+    main()

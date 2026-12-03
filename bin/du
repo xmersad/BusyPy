@@ -1,0 +1,47 @@
+#!/usr/bin/python3
+import argparse, os
+def human(n):
+    for u in ["","K","M","G","T"]:
+        if n < 1024: return f"{int(n)}{u}"
+        n /= 1024
+    return f"{n:.1f}P"
+def main():
+    p = argparse.ArgumentParser(prog="du", description="Estimate file space usage")
+    p.add_argument("paths", nargs="*", default=["."])
+    p.add_argument("-a", "--all", action="store_true")
+    p.add_argument("-s", "--summarize", action="store_true")
+    p.add_argument("-h", "--human-readable", action="store_true")
+    p.add_argument("-d", "--max-depth", type=int)
+    p.add_argument("-x", "--one-file-system", action="store_true")
+    p.add_argument("-b", "--bytes", action="store_true")
+    a = p.parse_args()
+    def size(path):
+        total = 0
+        if os.path.isfile(path) or os.path.islink(path):
+            return os.lstat(path).st_size if a.bytes else os.lstat(path).st_blocks * 512
+        for root, dirs, files in os.walk(path):
+            for n in files + dirs:
+                fp = os.path.join(root, n)
+                try:
+                    st = os.lstat(fp)
+                except OSError:
+                    continue
+                total += st.st_size if a.bytes else st.st_blocks * 512
+        return total
+    fmt = human if a.human_readable else (lambda n: str(n if a.bytes else n//1024))
+    for path in a.paths:
+        if a.summarize or os.path.isfile(path):
+            print(f"{fmt(size(path))}\t{path}"); continue
+        for root, dirs, files in os.walk(path):
+            depth = os.path.relpath(root, path).count(os.sep)
+            if os.path.relpath(root, path) == ".": depth = 0
+            if a.max_depth is not None and depth > a.max_depth:
+                dirs[:] = []; continue
+            if a.all:
+                for f in files:
+                    fp = os.path.join(root, f)
+                    try: print(f"{fmt(os.lstat(fp).st_blocks*512 if not a.bytes else os.lstat(fp).st_size)}\t{fp}")
+                    except OSError: pass
+            print(f"{fmt(size(root))}\t{root}")
+if __name__ == "__main__":
+    main()

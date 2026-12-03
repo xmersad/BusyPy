@@ -1,0 +1,31 @@
+#!/usr/bin/python3
+import argparse, os, time, sys
+def main():
+    p = argparse.ArgumentParser(prog="watch", description="Execute a program periodically")
+    p.add_argument("command", nargs=argparse.REMAINDER)
+    p.add_argument("-n", "--interval", type=float, default=2.0)
+    p.add_argument("-d", "--differences", action="store_true")
+    p.add_argument("-t", "--no-title", action="store_true")
+    p.add_argument("-e", "--errexit", action="store_true")
+    a = p.parse_args()
+    cmd = a.command
+    if cmd and cmd[0] == "--":
+        cmd = cmd[1:]
+    if not cmd:
+        raise SystemExit("watch: missing command")
+    prev = None
+    while True:
+        import subprocess
+        r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        out = r.stdout
+        if not a.no_title:
+            print(f"\033[H\033[JEvery {a.interval}s: {' '.join(cmd)}\n")
+        else:
+            print("\033[H\033[J", end="")
+        sys.stdout.write(out)
+        sys.stdout.flush()
+        if a.errexit and r.returncode:
+            raise SystemExit(r.returncode)
+        time.sleep(a.interval)
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,32 @@
+#!/usr/bin/python3
+import argparse, os, sys, time, re, struct, socket, hashlib, shutil, signal, pwd, grp, stat, json, math
+def main():
+    p = argparse.ArgumentParser(prog='dc', description='Reverse-polish desk calculator')
+    p.add_argument("file", nargs="?")
+    p.add_argument("-e", "--expression", action="append", default=[])
+
+    a = p.parse_args()
+    stack=[]
+    def run(toks):
+        for t in toks.split():
+            if re.fullmatch(r"-?\d+", t): stack.append(int(t)); continue
+            if t=="p": print(stack[-1] if stack else "stack empty"); continue
+            if t=="f": print("\n".join(map(str, reversed(stack)))); continue
+            if t=="c": stack.clear(); continue
+            if t in "+-*/%":
+                b,a1=stack.pop(),stack.pop()
+                stack.append({" +"[0:] and 0}[0] if False else {"+":a1+b,"-":a1-b,"*":a1*b,"/":a1//b,"%":a1%b}[t])
+                continue
+            if t=="n": print(stack.pop() if stack else "", end=""); continue
+    src=" ".join(a.expression)
+    if a.file: src += " "+open(a.file).read()
+    if not src: src=sys.stdin.read()
+    run(src)
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        pass
+    except KeyboardInterrupt:
+        sys.exit(130)
